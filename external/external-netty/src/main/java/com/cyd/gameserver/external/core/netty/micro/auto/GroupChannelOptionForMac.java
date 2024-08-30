@@ -15,7 +15,7 @@ public class GroupChannelOptionForMac implements GroupChannelOption {
     @Override
     public EventLoopGroup workerGroup() {
         int availableProcessors = Runtime.getRuntime().availableProcessors() << 1;
-        return new KQueueEventLoopGroup(availableProcessors, EventLoopGroupThreadFactory.bossThreadFactory());
+        return new KQueueEventLoopGroup(availableProcessors, EventLoopGroupThreadFactory.workerThreadFactory());
     }
 
     @Override

@@ -15,7 +15,7 @@ public class GroupChannelOptionForLinux implements GroupChannelOption{
     @Override
     public EventLoopGroup workerGroup() {
         int availableProcessors = Runtime.getRuntime().availableProcessors() << 1;
-        return new EpollEventLoopGroup(availableProcessors, EventLoopGroupThreadFactory.bossThreadFactory());
+        return new EpollEventLoopGroup(availableProcessors, EventLoopGroupThreadFactory.workerThreadFactory());
     }
 
     @Override

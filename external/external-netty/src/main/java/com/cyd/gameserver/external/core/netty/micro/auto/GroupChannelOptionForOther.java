@@ -15,7 +15,7 @@ public class GroupChannelOptionForOther implements GroupChannelOption {
     @Override
     public EventLoopGroup workerGroup() {
         int availableProcessors = Runtime.getRuntime().availableProcessors() << 1;
-        return new NioEventLoopGroup(availableProcessors, EventLoopGroupThreadFactory.bossThreadFactory());
+        return new NioEventLoopGroup(availableProcessors, EventLoopGroupThreadFactory.workerThreadFactory());
     }
 
     @Override

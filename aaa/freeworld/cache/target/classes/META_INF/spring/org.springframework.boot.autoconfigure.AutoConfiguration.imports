@@ -1,0 +1,2 @@
+com.cyd.freeworld.cache.config.RedisAutoConfiguration
+com.cyd.freeworld.cache.config.RedissonAutoConfiguration

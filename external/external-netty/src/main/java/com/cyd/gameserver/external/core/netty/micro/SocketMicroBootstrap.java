@@ -12,6 +12,9 @@ import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.ServerChannel;
+import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.socket.nio.NioServerSocketChannel;
+import io.netty.channel.socket.nio.NioSocketChannel;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -22,11 +25,11 @@ public class SocketMicroBootstrap extends AbstractMicroBootstrap {
     @Override
     public void startUp() {
         GroupChannelOption groupChannelOption = createGroupChannelOption();
-        EventLoopGroup boosGroup = groupChannelOption.boosGroup();
+        EventLoopGroup bossGroup = groupChannelOption.boosGroup();
         EventLoopGroup workerGroup = groupChannelOption.workerGroup();
         Class<? extends ServerChannel> channelClass = groupChannelOption.channelClass();
 
-        ServerBootstrap bootstrap = new ServerBootstrap().group(boosGroup, workerGroup).channel(channelClass);
+        ServerBootstrap bootstrap = new ServerBootstrap().group(bossGroup, workerGroup).channel(channelClass);
 
         //设置启动器的业务流程handler
         MicroBootstrapFlow<ServerBootstrap> microBootstrapFlow = setting.getMicroBootstrapFlow();
@@ -42,7 +45,7 @@ public class SocketMicroBootstrap extends AbstractMicroBootstrap {
         } catch (InterruptedException e) {
             log.error(e.getMessage(), e);
         } finally {
-            boosGroup.shutdownGracefully();
+            bossGroup.shutdownGracefully();
             workerGroup.shutdownGracefully();
         }
 

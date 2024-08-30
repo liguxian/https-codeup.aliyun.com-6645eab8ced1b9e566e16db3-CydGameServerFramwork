@@ -6,6 +6,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToMessageCodec;
 
+import java.nio.ByteOrder;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -32,7 +33,7 @@ public class TcpExternalCodec extends MessageToMessageCodec<ByteBuf, ExternalMes
 
         //消息=消息长度+消息体
         // 消息长度
-        buffer.writeInt(bytes.length);
+        buffer.writeIntLE(bytes.length);
         // 消息
         buffer.writeBytes(bytes);
 
@@ -48,7 +49,7 @@ public class TcpExternalCodec extends MessageToMessageCodec<ByteBuf, ExternalMes
                 //标记初始读游标位置
                 buffer.markReaderIndex();
                 // 读取消息长度
-                int length = buffer.readInt();
+                int length = buffer.readIntLE();
                 //数据包还没到齐
                 if (buffer.readableBytes() < length) {
                     buffer.resetReaderIndex();

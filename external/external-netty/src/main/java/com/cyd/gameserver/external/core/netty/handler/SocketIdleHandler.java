@@ -32,6 +32,7 @@ public class SocketIdleHandler extends ChannelInboundHandlerAdapter implements E
     public void channelRead(ChannelHandlerContext ctx, Object msg) {
         ExternalMessage externalMessage = (ExternalMessage) msg;
         if (ExternalMessageCmdCode.idle == externalMessage.getCmdCode()) {
+            System.out.println(String.format("收到用户%s的心跳消息", ctx.channel().id()));
             if (pong) {
                 ctx.writeAndFlush(externalMessage);
             }

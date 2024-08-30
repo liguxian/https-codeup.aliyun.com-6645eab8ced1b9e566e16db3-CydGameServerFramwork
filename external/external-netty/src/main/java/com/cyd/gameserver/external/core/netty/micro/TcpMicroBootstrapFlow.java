@@ -1,11 +1,12 @@
 package com.cyd.gameserver.external.core.netty.micro;
 
-import com.cyd.gameserver.external.core.config.ExternalGlobalConfig;
 import com.cyd.gameserver.external.core.micro.PipelineContext;
 import com.cyd.gameserver.external.core.netty.handler.codec.TcpExternalCodec;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelOption;
 import io.netty.handler.codec.LengthFieldBasedFrameDecoder;
+
+import java.nio.ByteOrder;
 
 public class TcpMicroBootstrapFlow extends AbstractMicroBootstrapFlow {
 
@@ -36,22 +37,27 @@ public class TcpMicroBootstrapFlow extends AbstractMicroBootstrapFlow {
 
     /**
      * 编解码
+     *
      * @param pipelineContext
      */
     @Override
     public void pipelineCodec(PipelineContext pipelineContext) {
         // 数据包长度 = 长度域的值 + lengthFieldOffset + lengthFieldLength + lengthAdjustment。
         pipelineContext.addLast(new LengthFieldBasedFrameDecoder(
-                ExternalGlobalConfig.CoreOption.packageMaxSize,
+                //byte小端读取
+                ByteOrder.LITTLE_ENDIAN,
+                //发送的数据包最大长度
+                1024*1024,
                 // 长度字段的偏移量， 从 0 开始
                 0,
-                // 字段的长度, 如果使用的是 short ，占用2位；（消息头用的 byteBuf.writeShort 来记录长度的）
                 // 字段的长度, 如果使用的是 int   ，占用4位；（消息头用的 byteBuf.writeInt   来记录长度的）
                 4,
                 // 要添加到长度字段值的补偿值：长度调整值 = 内容字段偏移量 - 长度字段偏移量 - 长度字段的字节数
                 0,
                 // 跳过的初始字节数： 跳过0位; (跳过消息头的 0 位长度)
-                0));
+                0,
+                //读取到长度域的值超过Integer.MAX_VALUE时是否立即抛出异常
+                false));
         pipelineContext.addLast("codec", new TcpExternalCodec());
     }
 }

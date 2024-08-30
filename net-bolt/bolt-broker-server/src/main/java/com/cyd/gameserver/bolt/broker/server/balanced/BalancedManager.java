@@ -56,7 +56,6 @@ public class BalancedManager {
 
         RpcServer rpcServer = brokerServer.getRpcServer();
         BrokerClientProxy brokerClientProxy = new BrokerClientProxy(brokerClientModuleMessage, rpcServer);
-//        brokerClientProxy.setCmdMergeList(null);
         loadBalanced.register(brokerClientProxy);
 
         refMap.put(brokerClientModuleMessage.getAddress(), brokerClientProxy);

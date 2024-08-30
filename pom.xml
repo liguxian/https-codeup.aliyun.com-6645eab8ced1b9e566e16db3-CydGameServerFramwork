@@ -20,8 +20,9 @@
       <module>test/external</module>
       <module>test/logic</module>
       <module>test/logic/battle</module>
-    <module>widget/light-log</module>
+      <module>widget/light-log</module>
       <module>widget/light-client</module>
+      <module>aaa/freeworld</module>
   </modules>
 
   <name>myserver</name>

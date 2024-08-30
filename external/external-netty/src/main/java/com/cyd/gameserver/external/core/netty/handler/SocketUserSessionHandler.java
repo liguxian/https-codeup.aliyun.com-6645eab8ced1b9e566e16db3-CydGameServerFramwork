@@ -33,7 +33,7 @@ public class SocketUserSessionHandler extends ChannelInboundHandlerAdapter imple
     public void channelActive(ChannelHandlerContext ctx) throws InterruptedException {
         //连接时添加到session管理器
         userSessions.add(ctx);
-        while(true) {
+        /*while(true) {
             Random random = new Random();
             int i = random.nextInt(15);
             ExternalMessage externalMessage = new ExternalMessage();
@@ -43,7 +43,7 @@ public class SocketUserSessionHandler extends ChannelInboundHandlerAdapter imple
             externalMessage.setMsgId(2);
             ctx.writeAndFlush(externalMessage);
             Thread.sleep(1000);
-        }
+        }*/
     }
 
     @Override

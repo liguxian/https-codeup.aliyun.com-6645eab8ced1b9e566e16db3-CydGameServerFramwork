@@ -2,7 +2,7 @@ package com.cyd.gameserver.test.logic.battle.action;
 
 import com.cyd.gameserver.action.skeleton.annotation.ActionController;
 import com.cyd.gameserver.action.skeleton.annotation.ActionMethod;
-import com.cyd.gameserver.test.logic.battle.proto.Test1;
+import com.cyd.gameserver.test.logic.battle.pb.TestMsg;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 public class BattleAction {
 
     @ActionMethod(1)
-    public String test1(Test1 msg){
-        return "response - " + msg.getMsg();
+    public TestMsg test1(TestMsg msg){
+        return msg.setMsg("response - " + msg.getMsg());
     }
 }
