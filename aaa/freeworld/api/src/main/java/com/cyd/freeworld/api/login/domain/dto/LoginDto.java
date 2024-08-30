@@ -7,6 +7,8 @@ import lombok.experimental.FieldDefaults;
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class LoginDto {
+    Long id;
+
     String userName;
 
     String password;

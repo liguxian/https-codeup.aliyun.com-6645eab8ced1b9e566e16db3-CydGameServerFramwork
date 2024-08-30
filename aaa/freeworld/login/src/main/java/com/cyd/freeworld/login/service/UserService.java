@@ -5,6 +5,7 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.cyd.freeworld.api.login.domain.dto.LoginDto;
 import com.cyd.freeworld.api.login.domain.vo.LoginVo;
+import com.cyd.freeworld.common.exception.ServiceException;
 import com.cyd.freeworld.cache.helper.RedisHelper;
 import com.cyd.freeworld.common.enums.NumericEnum;
 import com.cyd.freeworld.common.enums.UniqueIdTypeEnum;
@@ -50,7 +51,7 @@ public class UserService {
         List<UserEntity> userEntities = userRepository.findByUserName(vo.getUserName());
         //如果DB存在 不能注册
         if (CollectionUtil.isNotEmpty(userEntities)) {
-            return null;
+            throw new ServiceException("用户名已存在");
         }
 
         //3.写入MongoDB
@@ -73,7 +74,7 @@ public class UserService {
             //去Mongodb 查询是否存在
             String[] split = key.split("_");
             if (NumericEnum.TWO.getCode().equals(split.length)) {
-                List<UserEntity> userEntities = userRepository.findByUserName(split[0]);
+                List<UserEntity> userEntities = userRepository.findByUserNameAndPassword(split[0], split[1]);
                 if (CollectionUtil.isNotEmpty(userEntities)) {
                     return userEntities.get(0);
                 }
@@ -81,7 +82,7 @@ public class UserService {
             return null;
         });
         if (ObjectUtil.isNull(userEntity)) {
-            return null;
+            throw new ServiceException("用户名或密码错误");
         }
         //如果账号存在 并且换了设备 更新设备信息
         if (userEntity != null && (userEntity.getChannelId() != vo.getChannelId() || !userEntity.getDeviceIdentifier().equalsIgnoreCase(vo.getDeviceIdentifier()) || !userEntity.getDeviceModel().equalsIgnoreCase(vo.getDeviceModel()))) {

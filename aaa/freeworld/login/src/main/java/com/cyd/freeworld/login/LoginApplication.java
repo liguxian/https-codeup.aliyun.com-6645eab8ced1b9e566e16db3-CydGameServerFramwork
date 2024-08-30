@@ -6,14 +6,11 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
 
 /**
  * Hello world!
- *
  */
-@SpringBootApplication(scanBasePackages = {"com.cyd.freeworld.login.**","com.cyd.freeworld.common"})
-@EnableMongoRepositories(basePackages = {"com.cyd.freeworld.login.**","com.cyd.freeworld.common"})
-public class LoginApplication
-{
-    public static void main( String[] args )
-    {
+@SpringBootApplication(scanBasePackages = {"com.cyd.freeworld.login.**", "com.cyd.freeworld.common"})
+@EnableMongoRepositories(basePackages = {"com.cyd.freeworld.login.**", "com.cyd.freeworld.common"})
+public class LoginApplication {
+    public static void main(String[] args) {
         SpringApplication.run(LoginApplication.class);
     }
 }

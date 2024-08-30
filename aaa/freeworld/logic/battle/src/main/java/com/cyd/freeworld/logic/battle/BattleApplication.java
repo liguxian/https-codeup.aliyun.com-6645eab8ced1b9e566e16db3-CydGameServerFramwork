@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Bean;
 @SpringBootApplication
 public class BattleApplication {
     public static void main(String[] args) {
-        SpringApplication.run(BattleApplication.class);
+        SpringApplication.run(BattleApplication.class, args);
 
         BattleStartUp battleStartUp = new BattleStartUp();
         BrokerClientApplication.start(battleStartUp);

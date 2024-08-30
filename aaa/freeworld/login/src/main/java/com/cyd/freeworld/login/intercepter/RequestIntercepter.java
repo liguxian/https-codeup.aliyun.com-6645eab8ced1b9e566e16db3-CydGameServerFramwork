@@ -20,7 +20,7 @@ public class RequestIntercepter implements HandlerInterceptor {
 //            return false;
 //        }
 
-        System.out.println("机内拦截器");
+//        System.out.println("机内拦截器");
         Object deviceIdentifier = request.getAttribute("deviceIdentifier");
 //        if (ObjectUtil.isNull(deviceIdentifier)) {
 //            return false;
