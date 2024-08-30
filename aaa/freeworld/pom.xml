@@ -21,6 +21,10 @@
         <module>cache</module>
         <module>common</module>
         <module>api</module>
+        <module>broker</module>
+        <module>external</module>
+        <module>logic</module>
+        <module>pb</module>
     </modules>
 
     <properties>
@@ -29,6 +33,9 @@
         <encoding>UTF-8</encoding>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>
+
+        <!-- 框架版本 -->
+        <cydserver.verson>1.0-SNAPSHOT</cydserver.verson>
 
         <hutool.version>5.8.5</hutool.version>
         <lombok.version>1.18.30</lombok.version>

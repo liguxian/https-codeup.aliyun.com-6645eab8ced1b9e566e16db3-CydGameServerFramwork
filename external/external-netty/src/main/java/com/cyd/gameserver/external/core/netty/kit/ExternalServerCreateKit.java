@@ -4,6 +4,7 @@ import com.cyd.gameserver.bolt.core.client.BrokerAddress;
 import com.cyd.gameserver.bolt.core.common.GlobalConfig;
 import com.cyd.gameserver.external.core.ExternalServer;
 import com.cyd.gameserver.external.core.common.ExternalJoinEnum;
+import com.cyd.gameserver.external.core.config.ExternalGlobalConfig;
 import com.cyd.gameserver.external.core.netty.DefaultExternalServer;
 import com.cyd.gameserver.external.core.netty.DefaultExternalServerBuilder;
 import lombok.experimental.UtilityClass;
@@ -16,6 +17,10 @@ public class ExternalServerCreateKit {
 
     public ExternalServer createExternalServer(int externalPort, ExternalJoinEnum joinEnum){
         return newBuilder(externalPort, joinEnum).build();
+    }
+
+    public ExternalServer createExternalServer(ExternalJoinEnum joinEnum){
+        return createExternalServer(ExternalGlobalConfig.externalPort, joinEnum);
     }
 
     public DefaultExternalServerBuilder newBuilder(int externalPort, ExternalJoinEnum joinEnum){

@@ -16,10 +16,6 @@
       <module>net-bolt/bolt-core</module>
       <module>net-bolt/bolt-client</module>
       <module>net-bolt/bolt-broker-server</module>
-      <module>test/broker</module>
-      <module>test/external</module>
-      <module>test/logic</module>
-      <module>test/logic/battle</module>
       <module>widget/light-log</module>
       <module>widget/light-client</module>
       <module>aaa/freeworld</module>
