@@ -13,7 +13,8 @@
 
     <name>logic</name>
     <modules>
-        <module>battle</module>
+        <module>Role</module>
+        <module>status</module>
     </modules>
 
     <dependencies>

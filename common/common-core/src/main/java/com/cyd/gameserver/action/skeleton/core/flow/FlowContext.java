@@ -5,7 +5,6 @@ import com.cyd.gameserver.action.skeleton.core.BarSkeleton;
 import com.cyd.gameserver.action.skeleton.core.CmdInfo;
 import com.cyd.gameserver.action.skeleton.core.codec.ProtoDataCodec;
 import com.cyd.gameserver.action.skeleton.core.flow.attr.FlowOption;
-import com.cyd.gameserver.action.skeleton.core.flow.attr.FlowOptionDynamic;
 import com.cyd.gameserver.action.skeleton.protocol.HeadMetadata;
 import com.cyd.gameserver.action.skeleton.protocol.RequestMessage;
 import com.cyd.gameserver.action.skeleton.protocol.ResponseMessage;
@@ -26,7 +25,7 @@ import java.util.Objects;
 @Setter
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class FlowContext implements FlowOptionDynamic {
+public class FlowContext implements SimpleContext {
 
     final Map<FlowOption<?>, Object> options = new HashMap<>();
 
@@ -51,6 +50,10 @@ public class FlowContext implements FlowOptionDynamic {
 
     /** true 执行 ActionAfter 接口 {@link ActionAfter} */
     boolean executeActionAfter = true;
+
+    public HeadMetadata getHeadMetadata() {
+        return this.request.getHeadMetadata();
+    }
 
     /**
      * 获取请求的cmdInfo

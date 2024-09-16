@@ -25,6 +25,7 @@ public class DefaultActionMethodParamParser implements ActionMethodParamParser {
             Class<?> actualTypeArgumentClazz = paramInfo.getActualTypeArgumentClazz();
             if (FlowContext.class.isAssignableFrom(actualTypeArgumentClazz)) {
                 params[i] = flowContext;
+                continue;
             }
 
             MethodParser methodParser = MethodParsers.getMethodParser(paramInfo);

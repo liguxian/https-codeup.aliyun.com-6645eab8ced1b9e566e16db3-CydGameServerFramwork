@@ -4,6 +4,7 @@ import com.cyd.gameserver.common.kit.attr.AttrOptionDynamic;
 import com.cyd.gameserver.external.core.kit.hook.UserHook;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -63,6 +64,11 @@ public interface UserSessions<SessionContext, Session extends UserSession> exten
      * 给userSession设置userId
      */
     boolean setUserId(UserChannelId userChannelId, long userId);
+
+    /**
+     * 给userSession设置serverIds
+     */
+    boolean setServerIds(UserChannelId userChannelId, List<Integer> serverIds);
 
     /**
      * 移除UserSession

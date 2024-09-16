@@ -7,8 +7,7 @@ import com.cyd.gameserver.bolt.client.processor.RequestBrokerClientModuleMessage
 import com.cyd.gameserver.bolt.core.client.BrokerClient;
 import com.cyd.gameserver.bolt.core.client.BrokerClientBuilder;
 import com.cyd.gameserver.bolt.core.client.BrokerClientType;
-import com.cyd.gameserver.external.core.broker.client.processor.BrokerClientModuleMessageExternalProcessor;
-import com.cyd.gameserver.external.core.broker.client.processor.ResponseMessageExternalProcessor;
+import com.cyd.gameserver.external.core.broker.client.processor.*;
 import lombok.Setter;
 
 /**
@@ -20,6 +19,7 @@ public class ExternalBrokerClientStartup extends AbstractBrokerClientStartup {
 
     /**
      * 床架业务框架
+     *
      * @return
      */
     @Override
@@ -48,6 +48,12 @@ public class ExternalBrokerClientStartup extends AbstractBrokerClientStartup {
                 .registerUserProcessor(ResponseMessageExternalProcessor::new)
                 //逻辑服上线处理器
                 .registerUserProcessor(BrokerClientModuleMessageExternalProcessor::new)
+                //设置用户id处理器
+                .registerUserProcessor(SettingUserIdMessageExternalProcessor::new)
+                //设置用户server id处理器
+                .registerUserProcessor(SettingUserServerIdMessageExternalProcessor::new)
+                //接收并处理 来自网关的广播消息
+                .registerUserProcessor(BroadcastMessageExternalProcessor::new)
         ;
     }
 }

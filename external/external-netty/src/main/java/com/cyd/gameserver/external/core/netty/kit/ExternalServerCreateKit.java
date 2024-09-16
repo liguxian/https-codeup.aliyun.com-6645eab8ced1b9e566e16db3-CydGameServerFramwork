@@ -5,6 +5,7 @@ import com.cyd.gameserver.bolt.core.common.GlobalConfig;
 import com.cyd.gameserver.external.core.ExternalServer;
 import com.cyd.gameserver.external.core.common.ExternalJoinEnum;
 import com.cyd.gameserver.external.core.config.ExternalGlobalConfig;
+import com.cyd.gameserver.external.core.kit.hook.IdleProcessSetting;
 import com.cyd.gameserver.external.core.netty.DefaultExternalServer;
 import com.cyd.gameserver.external.core.netty.DefaultExternalServerBuilder;
 import lombok.experimental.UtilityClass;
@@ -28,6 +29,7 @@ public class ExternalServerCreateKit {
                 .externalJoinEnum(joinEnum)
                 //网关的链接地址
                 .setBrokerAddress(new BrokerAddress("127.0.0.1", GlobalConfig.brokerPort))
+                .enableIdle(new IdleProcessSetting())
                 ;
     }
 }

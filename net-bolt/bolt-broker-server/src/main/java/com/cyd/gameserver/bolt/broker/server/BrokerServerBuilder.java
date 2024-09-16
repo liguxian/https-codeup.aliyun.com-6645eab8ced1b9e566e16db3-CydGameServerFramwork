@@ -10,9 +10,7 @@ import com.cyd.gameserver.bolt.broker.server.balanced.BalancedManager;
 import com.cyd.gameserver.bolt.broker.server.balanced.LogicBrokerClientLoadBalanced;
 import com.cyd.gameserver.bolt.broker.server.balanced.region.BrokerClientRegionFactory;
 import com.cyd.gameserver.bolt.broker.server.balanced.region.DefaultBrokerClientRegion;
-import com.cyd.gameserver.bolt.broker.server.processor.RegisterBrokerClientModuleMessageBrokerProcessor;
-import com.cyd.gameserver.bolt.broker.server.processor.RequestMessageBrokerProcessor;
-import com.cyd.gameserver.bolt.broker.server.processor.ResponseMessageBrokerProcessor;
+import com.cyd.gameserver.bolt.broker.server.processor.*;
 import com.cyd.gameserver.bolt.broker.server.processor.connection.CloseConnectionEventBrokerProcessor;
 import com.cyd.gameserver.bolt.broker.server.processor.connection.ConnectionEventBrokerProcessor;
 import com.cyd.gameserver.bolt.broker.server.service.BrokerClientModules;
@@ -127,6 +125,10 @@ public class BrokerServerBuilder implements AwareInject {
                 .registerUserProcessor(requestProcessor)
                 //逻辑服的响应转发给对外服
                 .registerUserProcessor(responseProcessor)
+                //设置用户id处理器
+                .registerUserProcessor(SettingUserIdMessageBrokerProcessor::new)
+                //设置用户server id处理器
+                .registerUserProcessor(SettingUserServerIdMessageBrokerProcessor::new)
         ;
     }
 

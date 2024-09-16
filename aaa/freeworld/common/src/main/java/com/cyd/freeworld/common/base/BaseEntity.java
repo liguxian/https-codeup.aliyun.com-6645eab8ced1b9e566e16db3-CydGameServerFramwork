@@ -1,5 +1,6 @@
 package com.cyd.freeworld.common.base;
 
+import com.cyd.freeworld.common.enums.NumericEnum;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.experimental.Accessors;
@@ -32,6 +33,7 @@ public class BaseEntity implements Serializable {
     public void create(){
         createTime = LocalDateTime.now();
         updateTime = LocalDateTime.now();
+        isDelete = NumericEnum.ZERO.getCode();
     }
 
     public void update(){

@@ -1,0 +1,67 @@
+package com.cyd.freeworld.logic.status.status.manager;
+
+import com.cyd.freeworld.config.SceneConfig;
+import com.cyd.freeworld.config.Server;
+import com.cyd.freeworld.config.ServerConfig;
+import com.cyd.freeworld.logic.status.status.model.scene.PvpScene;
+import com.cyd.freeworld.logic.status.status.model.scene.PvpSceneAoiArea;
+import com.cyd.freeworld.model.AoiAreaData;
+import com.cyd.freeworld.pb.common.Vector3;
+import lombok.Data;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * 场景管理器
+ */
+@Data
+public class SceneManager {
+
+    private Map<Integer, PvpScene> sceneMap = new HashMap<>();
+
+    public void init() {
+        for (SceneConfig sceneConfig : ServerConfig.currServer.getScenes()) {
+            PvpScene pvpScene = new PvpScene(sceneConfig);
+            sceneMap.put(sceneConfig.getSceneId(), pvpScene);
+        }
+    }
+
+    /**
+     * 根据角色id查找其所在区域
+     *
+     * @param roleId
+     * @return
+     */
+    public PvpSceneAoiArea getSceneAoiByRole(long roleId) {
+        for (PvpScene pvpScene : sceneMap.values()) {
+            return pvpScene.getSceneAoiByRoleId(roleId);
+        }
+        return null;
+    }
+
+    /**
+     * 根据场景id和区域id获取区域
+     */
+    public PvpSceneAoiArea getSceneAoi(Integer sceneId, Integer aoiId) {
+        PvpScene pvpScene = sceneMap.get(sceneId);
+        if (Objects.nonNull(pvpScene)) {
+            return pvpScene.getSceneAoiByAoiId(aoiId);
+        }
+        return null;
+    }
+
+    /**
+     * 根据场景id坐标获取区域
+     */
+    public AoiAreaData getSceneAoi(Integer sceneId, Vector3 pos) {
+        PvpScene pvpScene = sceneMap.get(sceneId);
+
+        if(Objects.nonNull(pvpScene)) {
+            return pvpScene.getAoiByPos(pos);
+        }
+
+        return null;
+    }
+}

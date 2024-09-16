@@ -11,6 +11,7 @@ import lombok.experimental.FieldDefaults;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * 消息元信息
@@ -35,7 +36,17 @@ public class HeadMetadata implements Serializable {
     /**
      * 目标逻辑服id
      */
-    int endPointClientId;
+    List<Integer> endPointClientIds;
+
+    /**
+     * 玩家到对外服的ping
+     */
+    int ping;
+
+    /**
+     * 对外服请求逻辑服时的时间，用于计算对外服到逻辑服的ping
+     */
+    long time;
 
     /**
      * rpc type

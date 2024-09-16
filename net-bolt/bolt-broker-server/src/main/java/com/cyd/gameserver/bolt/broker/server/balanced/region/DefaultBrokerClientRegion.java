@@ -9,15 +9,14 @@ import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 import org.jctools.maps.NonBlockingHashMap;
 
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * 同一逻辑服的多个实例负载均衡
  */
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class DefaultBrokerClientRegion implements BrokerClientRegion{
+public class DefaultBrokerClientRegion implements BrokerClientRegion {
     @Getter
     final String tag;
 
@@ -41,21 +40,25 @@ public class DefaultBrokerClientRegion implements BrokerClientRegion{
     }
 
     @Override
-    public BrokerClientProxy getBrokerClientProxy(HeadMetadata headMetadata) {
-        int endPointClientId = headMetadata.getEndPointClientId();
+    public List<BrokerClientProxy> getBrokerClientProxy(HeadMetadata headMetadata) {
+        List<Integer> endPointClientIds = headMetadata.getEndPointClientIds();
 
-        if(endPointClientId != 0 && brokerClientProxyMap.containsKey(endPointClientId)) {
-            BrokerClientProxy brokerClientProxy = brokerClientProxyMap.get(endPointClientId);
-            //如果找到了就返回，没找到就随机找一个
-            if(Objects.nonNull(brokerClientProxy)) {
-                return brokerClientProxy;
+        List<BrokerClientProxy> brokerClientProxyList = new ArrayList<>();
+        if (endPointClientIds != null && endPointClientIds.size() > 0) {
+            for (Map.Entry<Integer, BrokerClientProxy> brokerClientProxyEntry : brokerClientProxyMap.entrySet()) {
+                if (endPointClientIds.contains(brokerClientProxyEntry.getKey())) {
+                    brokerClientProxyList.add(brokerClientProxyEntry.getValue());
+                }
+            }
+            if(brokerClientProxyList.size() > 0) {
+                return brokerClientProxyList;
             }
         }
 
-        if(Objects.isNull(elementSelector)) {
-            return null;
+        if (Objects.nonNull(elementSelector)) {
+            brokerClientProxyList.add(elementSelector.get());
         }
-        return elementSelector.get();
+        return brokerClientProxyList;
     }
 
     @Override

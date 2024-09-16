@@ -23,6 +23,8 @@ public class FlowContextKit {
         RequestMessage request = flowContext.getRequest();
         HeadMetadata headMetadata = request.getHeadMetadata();
 
+        flowContext.setUserId(headMetadata.getUserId());
+
         //路由
         if(Objects.isNull(flowContext.getActionCommand())) {
             ActionCommandRegions actionCommandRegions = barSkeleton.getActionCommandRegions();

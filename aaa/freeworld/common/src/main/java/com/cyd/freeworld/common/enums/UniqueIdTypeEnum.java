@@ -6,6 +6,8 @@ import lombok.Getter;
 public enum UniqueIdTypeEnum {
 
     USER(1, "用户id"),
+    SERVER(2, "服务器id"),
+    ROLE(3, "角色id"),
     ;
 
     private Integer code;

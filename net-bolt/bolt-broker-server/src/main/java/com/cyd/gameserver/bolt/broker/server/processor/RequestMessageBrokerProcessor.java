@@ -24,6 +24,7 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -55,7 +56,7 @@ public class RequestMessageBrokerProcessor extends AbstractAsyncUserProcessor<Re
         //设置进程号
         headMetadata.setWithNo(brokerServer.getWithNo());
 
-        BrokerClientProxy brokerClientProxy = brokerClientRegion.getBrokerClientProxy(headMetadata);
+        List<BrokerClientProxy> brokerClientProxyList = brokerClientRegion.getBrokerClientProxy(headMetadata);
         if (brokerClientRegion == null) {
             //  通知对外服， 路由不存在
             extractedNotRoute(bizContext, request);
@@ -63,7 +64,9 @@ public class RequestMessageBrokerProcessor extends AbstractAsyncUserProcessor<Re
         }
 
         try{
-            brokerClientProxy.oneway(request);
+            for (BrokerClientProxy brokerClientProxy : brokerClientProxyList) {
+                brokerClientProxy.oneway(request);
+            }
         } catch (RemotingException | InterruptedException | NullPointerException e) {
             log.error(e.getMessage(), e);
         }

@@ -4,6 +4,7 @@ import com.cyd.gameserver.action.skeleton.protocol.HeadMetadata;
 import com.cyd.gameserver.bolt.broker.server.balanced.BrokerClientProxy;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -29,7 +30,7 @@ public interface BrokerClientRegion {
     /**
      * 根据请求元信息获取一个实例
      */
-    BrokerClientProxy getBrokerClientProxy(HeadMetadata headMetadata);
+    List<BrokerClientProxy> getBrokerClientProxy(HeadMetadata headMetadata);
 
     /**
      * 获取实例map

@@ -1,0 +1,107 @@
+package com.cyd.freeworld.entity.role;
+
+import lombok.AccessLevel;
+import lombok.Data;
+import lombok.experimental.Accessors;
+import lombok.experimental.FieldDefaults;
+
+@Data
+@Accessors(chain = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class RoleBattleInfo {
+
+    /**
+     * 最大声明
+     */
+    int maxHp;
+
+    /**
+     * 当前生命
+     */
+    int currHp;
+
+    /**
+     * 最大MP
+     */
+    int maxMp;
+
+    /**
+     * 当前MP
+     */
+    int currMp;
+
+    /**
+     * 最大怒气
+     */
+    int maxFury;
+
+    /**
+     * 当前怒气
+     */
+    int currFury;
+
+    /**
+     * 攻击
+     */
+    int atk;
+
+    /**
+     * 防御
+     */
+    int def;
+
+    /**
+     * 暴击率
+     */
+    int criticalRate;
+
+    /**
+     * 抗暴率
+     */
+    int criticalResRate;
+
+    /**
+     * 暴击强度率
+     */
+    int criticalStrengthRate;
+
+    /**
+     * 格档率
+     */
+    int blockRate;
+
+    /**
+     * 破击率
+     */
+    int blockResRate;
+
+    /**
+     * 格挡强度率
+     */
+    int blockStrengthRate;
+
+    /**
+     * 增伤率
+     */
+    int injureRate;
+
+    /**
+     * 减伤率
+     */
+    int injureResRate;
+
+    /**
+     * 技能伤害率
+     */
+    int exSkillInjureRate;
+
+    /**
+     * 技能抗性率
+     */
+    int exSkillInjureResRate;
+
+    /**
+     * 无视防御率
+     */
+    int ignoreDefRate;
+}

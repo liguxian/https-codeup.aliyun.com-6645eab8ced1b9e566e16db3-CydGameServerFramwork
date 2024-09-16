@@ -11,6 +11,7 @@ import io.netty.util.concurrent.GlobalEventExecutor;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -63,6 +64,23 @@ public class SocketUserSessions extends AbstractUserSessions<ChannelHandlerConte
         if(socketUserSession.isVerifyIdentity()) {
             this.userHookInto(socketUserSession);
         }
+
+        return true;
+    }
+
+    @Override
+    public boolean setServerIds(UserChannelId userChannelId, List<Integer> serverIds) {
+        SocketUserSession socketUserSession = getUserSession(userChannelId);
+        if(Objects.isNull(socketUserSession)) {
+            return false;
+        }
+
+        if(!socketUserSession.isActive()) {
+            remove(socketUserSession);
+            return false;
+        }
+
+        socketUserSession.setServerIds(serverIds);
 
         return true;
     }

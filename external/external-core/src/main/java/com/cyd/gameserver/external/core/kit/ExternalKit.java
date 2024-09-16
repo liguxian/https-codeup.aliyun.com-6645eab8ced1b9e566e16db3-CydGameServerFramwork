@@ -5,13 +5,43 @@ import com.cyd.gameserver.action.skeleton.core.CmdInfo;
 import com.cyd.gameserver.action.skeleton.protocol.HeadMetadata;
 import com.cyd.gameserver.action.skeleton.protocol.RequestMessage;
 import com.cyd.gameserver.action.skeleton.protocol.ResponseMessage;
+import com.cyd.gameserver.bolt.core.message.BroadcastMessage;
+import com.cyd.gameserver.common.kit.CmdKit;
+import com.cyd.gameserver.common.kit.CollKit;
 import com.cyd.gameserver.external.core.config.ExternalGlobalConfig;
 import com.cyd.gameserver.external.core.message.ExternalMessage;
 import com.cyd.gameserver.external.core.message.ExternalMessageCmdCode;
+import com.cyd.gameserver.external.core.micro.session.UserSessions;
 import lombok.experimental.UtilityClass;
+
+import java.util.Collection;
 
 @UtilityClass
 public class ExternalKit {
+
+    /**
+     * 创建请求消息
+     *
+     * @param cmdMerge 路由 {@link CmdKit#merge(int, int)}
+     * @param idHash   当前游戏对外服的 idHash
+     * @param data     业务数据 byte[]
+     * @return 请求消息
+     */
+    public RequestMessage createRequestMessage(int cmdMerge, int idHash, byte[] data) {
+        // 元信息
+        HeadMetadata headMetadata = new HeadMetadata()
+                .setCmdMerge(cmdMerge)
+                .setRpcCommandType(RpcCommandType.REQUEST_ONEWAY)
+                .setSourceClientId(idHash);
+
+        // 请求
+        RequestMessage requestMessage = new RequestMessage();
+        requestMessage.setHeadMetadata(headMetadata);
+
+        requestMessage.setData(data);
+
+        return requestMessage;
+    }
 
     /**
      * 对外服消息转网关服消息
@@ -75,5 +105,29 @@ public class ExternalKit {
         ExternalMessage externalMessage = ExternalKit.createExternalMessage();
         externalMessage.setCmdMerge(cmdInfo.getCmdMerge());
         return externalMessage;
+    }
+
+    public void broadcast(BroadcastMessage message, UserSessions<?, ?> userSessions) {
+        ResponseMessage responseMessage = message.getResponseMessage();
+        ExternalMessage externalMessage = ExternalKit.convertExternalMessage(responseMessage);
+
+        // 推送消息给全服真实用户
+        if (message.isBroadcastAll()) {
+            userSessions.broadCast(externalMessage);
+            return;
+        }
+
+        // 推送消息给指定的真实用户列表
+        Collection<Long> userIdList = message.getUserIdList();
+        if (CollKit.notEmpty(userIdList)) {
+            userSessions.ifPresent(userIdList, userSession -> userSession.writeAndFlush(externalMessage));
+            return;
+        }
+
+        // 推送消息给单个真实用户
+        HeadMetadata headMetadata = responseMessage.getHeadMetadata();
+        long userId = headMetadata.getUserId();
+
+        userSessions.ifPresent(userId, userSession -> userSession.writeAndFlush(externalMessage));
     }
 }

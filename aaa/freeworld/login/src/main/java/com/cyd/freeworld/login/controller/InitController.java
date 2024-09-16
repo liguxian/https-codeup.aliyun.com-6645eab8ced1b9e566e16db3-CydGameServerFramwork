@@ -1,7 +1,7 @@
 package com.cyd.freeworld.login.controller;
 
-import com.cyd.freeworld.api.login.domain.dto.InitDto;
-import com.cyd.freeworld.api.login.domain.vo.InitVo;
+import com.cyd.freeworld.api.login.domain.login.dto.InitDto;
+import com.cyd.freeworld.api.login.domain.login.vo.InitVo;
 import com.cyd.freeworld.common.result.GeneralResult;
 import com.cyd.freeworld.login.service.InitService;
 import jakarta.annotation.Resource;

@@ -1,17 +1,17 @@
 package com.cyd.freeworld.cache.helper;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONUtil;
 import com.cyd.freeworld.cache.utils.SpringUtils;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class RedisHelper {
 
@@ -359,8 +359,16 @@ public class RedisHelper {
      * @param end   结束位置（start=0，end=-1表示获取全部元素）
      * @return List对象
      */
-    public static List<Object> listGet(final String key, final int start, final int end) {
-        return redisTemplate.opsForList().range(key, start, end);
+    public static <T> List<T> listGet(final String key, final int start, final int end, Class<T> tClass) {
+        List<T> result = new ArrayList<>();
+        List<Object> range = redisTemplate.opsForList().range(key, start, end);
+        if(CollectionUtil.isNotEmpty(range)) {
+            JSONArray jsonArray = JSONUtil.parseArray(range);
+            result = JSONUtil.toList(jsonArray, tClass);
+            //result = range.stream().map(o ->  JSONUtil.toBean(JSONUtil.toJsonStr(o), tClass)).collect(Collectors.toList());
+        }
+
+        return result;
     }
 
 

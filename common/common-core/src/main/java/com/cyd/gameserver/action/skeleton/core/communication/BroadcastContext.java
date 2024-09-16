@@ -1,5 +1,7 @@
 package com.cyd.gameserver.action.skeleton.core.communication;
 
+import com.cyd.gameserver.action.skeleton.core.BarMessageKit;
+import com.cyd.gameserver.action.skeleton.core.CmdInfo;
 import com.cyd.gameserver.action.skeleton.protocol.ResponseMessage;
 
 import java.util.Collection;
@@ -26,4 +28,19 @@ public interface BroadcastContext {
      * 广播消息给全体用户
      */
     void broadcast(ResponseMessage responseMessage);
+
+    default void broadcast(CmdInfo cmdInfo, Object bizData) {
+        ResponseMessage responseMessage = BarMessageKit.createResponseMessage(cmdInfo, bizData);
+        this.broadcast(responseMessage);
+    }
+
+    default void broadcast(CmdInfo cmdInfo, Object bizData, Collection<Long> userIdList) {
+        ResponseMessage responseMessage = BarMessageKit.createResponseMessage(cmdInfo, bizData);
+        this.broadcast(responseMessage, userIdList);
+    }
+
+    default void broadcast(CmdInfo cmdInfo, Object bizData, long userId) {
+        ResponseMessage responseMessage = BarMessageKit.createResponseMessage(cmdInfo, bizData);
+        this.broadcast(responseMessage, userId);
+    }
 }

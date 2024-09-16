@@ -4,6 +4,8 @@ import com.cyd.gameserver.action.skeleton.protocol.HeadMetadata;
 import com.cyd.gameserver.action.skeleton.protocol.RequestMessage;
 import com.cyd.gameserver.common.kit.attr.AttrOptionDynamic;
 
+import java.util.List;
+
 public interface UserSession extends AttrOptionDynamic {
 
     /**
@@ -15,6 +17,10 @@ public interface UserSession extends AttrOptionDynamic {
     void setUserId(long userId);
 
     long getUserId();
+
+    void setServerIds(List<Integer> serverIds);
+
+    List<Integer> getServerIds();
 
     /**
      * 是否已认证

@@ -13,6 +13,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
+import java.util.List;
 import java.util.Objects;
 
 @Getter
@@ -28,6 +29,15 @@ abstract class AbstractUserSession implements UserSession {
     long userId;
 
     @Setter
+    List<Integer>  serverIds;
+
+    /**
+     * 玩家到对外服的ping
+     */
+    @Setter
+    int ping;
+
+    @Setter
     UserSessionState state = UserSessionState.ACTIVE;
 
     UserChannelId userChannelId;
@@ -36,6 +46,15 @@ abstract class AbstractUserSession implements UserSession {
         HeadMetadata headMetadata = requestMessage.getHeadMetadata();
         // 设置请求用户的id
         headMetadata.setUserId(this.userId);
+
+        //设置玩家所在状态逻辑服
+        if(serverIds != null && serverIds.size() > 0) {
+            headMetadata.setEndPointClientIds(serverIds);
+        }
+
+        //设置玩家ping
+        headMetadata.setPing(ping);
+        headMetadata.setTime(System.currentTimeMillis());
 
         this.ifPresent(UserSessionOption.externalJoin, externalJoin -> headMetadata.setStick(externalJoin.getCode()));
 

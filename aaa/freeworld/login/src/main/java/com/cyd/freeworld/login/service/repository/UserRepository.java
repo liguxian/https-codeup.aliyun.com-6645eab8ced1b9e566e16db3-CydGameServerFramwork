@@ -7,6 +7,6 @@ import java.util.List;
 
 public interface UserRepository extends MongoRepository<UserEntity, String> {
 
-    List<UserEntity> findByUserName(String userName);
-    List<UserEntity> findByUserNameAndPassword(String userName, String password);
+    List<UserEntity> findByUserNameAndIsDelete(String userName, Integer isDelete);
+    List<UserEntity> findByUserNameAndPasswordAndIsDelete(String userName, String password, Integer isDelete);
 }
