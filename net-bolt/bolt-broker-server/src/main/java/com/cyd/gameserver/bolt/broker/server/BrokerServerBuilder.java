@@ -129,15 +129,17 @@ public class BrokerServerBuilder implements AwareInject {
                 .registerUserProcessor(SettingUserIdMessageBrokerProcessor::new)
                 //设置用户server id处理器
                 .registerUserProcessor(SettingUserServerIdMessageBrokerProcessor::new)
+                //设置转发给对外服广播消息处理器
+                .registerUserProcessor(BroadcastMessageBrokerProcessor::new)
         ;
     }
 
     @Override
     public void aware(Object obj) {
-        if(obj instanceof BrokerServerAware aware) {
+        if (obj instanceof BrokerServerAware aware) {
             aware.setBrokerServer(brokerServer);
         }
-        if(obj instanceof BrokerClientModulesAware aware){
+        if (obj instanceof BrokerClientModulesAware aware) {
             aware.setBrokerClientModules(brokerClientModules);
         }
     }

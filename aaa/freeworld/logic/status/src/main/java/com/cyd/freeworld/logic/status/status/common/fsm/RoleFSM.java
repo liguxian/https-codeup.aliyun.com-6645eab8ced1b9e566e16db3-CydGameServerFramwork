@@ -3,6 +3,8 @@ package com.cyd.freeworld.logic.status.status.common.fsm;
 import com.cyd.freeworld.logic.status.status.common.RoleClientBase;
 import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
@@ -12,7 +14,8 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 角色状态机管理器
  */
-@Data
+@Getter
+@Setter
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class RoleFSM {
@@ -42,14 +45,14 @@ public class RoleFSM {
         stateMap.put(RoleFSMStateEnum.DIE, new RoleFSMDie(this));
     }
 
-    public void onUpdate() {
+    public void onUpdate() throws Exception {
         if (currState == null) return;
 
         currState.onUpdate();
     }
 
     //切换状态
-    public void changeState(RoleFSMStateEnum newState) {
+    public void changeState(RoleFSMStateEnum newState) throws Exception {
         //两个状态一样，不重复进入
         if (currStateType == newState) return;
 

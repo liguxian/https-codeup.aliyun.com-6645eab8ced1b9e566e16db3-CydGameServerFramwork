@@ -69,8 +69,8 @@ public class SocketUserSessions extends AbstractUserSessions<ChannelHandlerConte
     }
 
     @Override
-    public boolean setServerIds(UserChannelId userChannelId, List<Integer> serverIds) {
-        SocketUserSession socketUserSession = getUserSession(userChannelId);
+    public boolean setServerIds(long userId, List<Integer> serverIds) {
+        SocketUserSession socketUserSession = getUserSession(userId);
         if(Objects.isNull(socketUserSession)) {
             return false;
         }

@@ -20,4 +20,24 @@ public interface StatusCmdModule {
      * 离开场景
      */
     int leaveScene = 2;
+
+    /**
+     * 角色下线
+     */
+    int offline = 3;
+
+    /**
+     * 角色点击移动
+     */
+    int clickMove = 4;
+
+    /**
+     * 角色摇杆移动
+     */
+    int joyStickMove = 5;
+
+    /**
+     * 角色摇杆抬起
+     */
+    int joyStickStop = 6;
 }

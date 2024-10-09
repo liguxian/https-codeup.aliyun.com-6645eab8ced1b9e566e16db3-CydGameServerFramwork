@@ -4,7 +4,8 @@ import com.cyd.freeworld.logic.status.status.common.MonsterClient;
 import com.cyd.freeworld.logic.status.status.handler.PvpSceneSpawnMonsterPointHandler;
 import com.cyd.freeworld.pb.common.Vector3;
 import lombok.AccessLevel;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
@@ -14,7 +15,8 @@ import java.util.List;
 /**
  * 刷怪点
  */
-@Data
+@Getter
+@Setter
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PvpSceneSpawnMonsterPoint {

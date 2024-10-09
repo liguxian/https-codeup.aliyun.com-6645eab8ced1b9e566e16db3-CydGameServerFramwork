@@ -2,13 +2,13 @@ package com.cyd.freeworld.logic.status.status.common;
 
 import com.cyd.freeworld.logic.status.status.model.scene.PvpSceneSpawnMonsterPoint;
 import lombok.AccessLevel;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
-import javax.swing.*;
-
-@Data
+@Getter
+@Setter
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class MonsterClient extends RoleClientBase{
@@ -47,7 +47,7 @@ public class MonsterClient extends RoleClientBase{
 
     }
 
-    public Integer getRoleType() {
+    public int getRoleType() {
         return RoleTypeEnum.MONSTER.getCode();
     }
 }

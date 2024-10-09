@@ -8,18 +8,22 @@ import com.cyd.freeworld.logic.status.status.model.scene.PvpSceneAoiArea;
 import com.cyd.freeworld.model.AoiAreaData;
 import com.cyd.freeworld.pb.common.Vector3;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 场景管理器
  */
-@Data
+@Getter
+@Setter
 public class SceneManager {
 
-    private Map<Integer, PvpScene> sceneMap = new HashMap<>();
+    private Map<Integer, PvpScene> sceneMap = new ConcurrentHashMap<>();
 
     public void init() {
         for (SceneConfig sceneConfig : ServerConfig.currServer.getScenes()) {

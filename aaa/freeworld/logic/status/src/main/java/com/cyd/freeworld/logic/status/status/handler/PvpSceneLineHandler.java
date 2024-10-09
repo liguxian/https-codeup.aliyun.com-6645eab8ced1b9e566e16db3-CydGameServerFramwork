@@ -15,6 +15,8 @@ import com.cyd.gameserver.action.skeleton.core.CmdInfo;
 import com.cyd.gameserver.action.skeleton.core.flow.FlowContext;
 import org.apache.commons.lang.StringUtils;
 
+import java.util.List;
+
 /**
  * 场景线处理器
  */
@@ -34,9 +36,9 @@ public class PvpSceneLineHandler {
     /**
      * 同步状态
      */
-    public void syncStatus() throws InterruptedException {
+    public void syncStatus() throws Exception {
         //设置到上一帧时间
-        ownerSceneLine.setDeltaTime((System.currentTimeMillis() - lastTime) / 1000f);
+        ownerSceneLine.setDeltaTime(System.currentTimeMillis() - lastTime);
         lastTime = System.currentTimeMillis();
 
         //tick刷怪点
@@ -58,22 +60,22 @@ public class PvpSceneLineHandler {
     }
 
     // 告诉其他玩家 我来了
-    public void roleEnterSceneLine(RoleClientBase roleClient, RoleClientBase otherRole, FlowContext flowContext) {
+    public void roleEnterSceneLine(RoleClientBase roleClient, List<Long> roleIds, FlowContext flowContext) {
         ES2C_ReturnRoleEnterSceneLine proto = new ES2C_ReturnRoleEnterSceneLine();
 
         proto.getRoleList().add(getSceneLineRoleData(roleClient));
 
-        flowContext.broadcast(CmdInfo.of(StatusCmdModule.cmd, StatusCmdModule.enterScene), proto, otherRole.getRoleId());
+        flowContext.broadcast(CmdInfo.of(StatusCmdModule.cmd, StatusCmdModule.enterScene), proto, roleIds);
     }
 
     // 告诉其他玩家 我走了
-    public void roleLeaveSceneLine(RoleClientBase roleClient, RoleClientBase otherRole, FlowContext flowContext) {
+    public void roleLeaveSceneLine(RoleClientBase roleClient, List<Long> roleIds, FlowContext flowContext) {
         ES2C_ReturnRoleLeaveSceneLine proto = new ES2C_ReturnRoleLeaveSceneLine();
 
         proto.setRoleId(roleClient.getRoleId());
         proto.setLeaveSceneLineType(RoleLeaveSceneLineTypeEnum.NORMAL.getCode());
 
-        flowContext.broadcast(CmdInfo.of(StatusCmdModule.cmd, StatusCmdModule.enterScene), proto, otherRole.getRoleId());
+        flowContext.broadcast(CmdInfo.of(StatusCmdModule.cmd, StatusCmdModule.enterScene), proto, roleIds);
     }
 
     // 封装场景线角色数据

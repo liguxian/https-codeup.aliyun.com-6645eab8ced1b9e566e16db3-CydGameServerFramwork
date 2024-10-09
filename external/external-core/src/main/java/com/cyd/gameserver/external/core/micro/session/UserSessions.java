@@ -68,7 +68,7 @@ public interface UserSessions<SessionContext, Session extends UserSession> exten
     /**
      * 给userSession设置serverIds
      */
-    boolean setServerIds(UserChannelId userChannelId, List<Integer> serverIds);
+    boolean setServerIds(long userId, List<Integer> serverIds);
 
     /**
      * 移除UserSession

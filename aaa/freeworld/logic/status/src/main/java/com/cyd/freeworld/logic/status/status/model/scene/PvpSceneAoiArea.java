@@ -3,9 +3,11 @@ package com.cyd.freeworld.logic.status.status.model.scene;
 import com.cyd.freeworld.logic.status.status.common.RoleClientBase;
 import com.cyd.freeworld.logic.status.status.handler.PvpSceneAoiAreaHandler;
 import com.cyd.freeworld.model.AoiAreaData;
+import com.cyd.freeworld.pb.common.Vector3;
 import com.cyd.gameserver.action.skeleton.core.flow.FlowContext;
 import lombok.AccessLevel;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
@@ -14,7 +16,8 @@ import java.util.LinkedList;
 /**
  * 场景线
  */
-@Data
+@Getter
+@Setter
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PvpSceneAoiArea {
@@ -48,7 +51,7 @@ public class PvpSceneAoiArea {
         currSceneLine = sceneLine;
     }
 
-    public void onUpdate() {
+    public void onUpdate() throws Exception {
         handler.onUpdate();
     }
 
@@ -66,5 +69,27 @@ public class PvpSceneAoiArea {
      */
     public void removeRole(RoleClientBase role, FlowContext flowContext) {
         handler.removeRole(role, flowContext);
+    }
+
+    /**
+     * 角色移动
+     * @param roleClientBase
+     * @param targetPos
+     * @param moveType
+     */
+    public void roleMove(RoleClientBase roleClientBase, Vector3 targetPos, Integer moveType, FlowContext flowContext)
+    {
+        handler.roleMove(roleClientBase, targetPos, moveType, flowContext);
+    }
+
+    /**
+     * 角色待机
+     * @param roleClientBase
+     * @param isJoystickStop
+     * @param flowContext
+     */
+    public void roleIdle(RoleClientBase roleClientBase, boolean isJoystickStop, FlowContext flowContext)
+    {
+        handler.roleIdle(roleClientBase, isJoystickStop, flowContext);
     }
 }

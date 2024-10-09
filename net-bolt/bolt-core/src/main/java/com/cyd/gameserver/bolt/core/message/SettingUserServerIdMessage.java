@@ -39,7 +39,7 @@ public class SettingUserServerIdMessage implements Serializable {
     /** userId */
     List<Integer> serverIds;
     /** 一般指用户的 channelId （来源于对外服的 user channel） */
-    String userChannelId;
+    long userId;
 
     HeadMetadata headMetadata;
 

@@ -21,6 +21,7 @@ public class StatusStartUp extends AbstractBrokerClientStartup {
     @Override
     public BrokerClientBuilder createBrokerClientBuilder() {
         return BrokerClient.builder()
+                .id("1")
                 .appName("状态逻辑服");
     }
 

@@ -2,11 +2,13 @@ package com.cyd.freeworld.logic.status;
 
 import com.cyd.freeworld.config.ServerConfig;
 import com.cyd.freeworld.logic.status.status.manager.ServerManager;
+import com.cyd.gameserver.action.skeleton.ext.spring.ActionFactoryBeanForSpring;
 import com.cyd.gameserver.bolt.client.BrokerClientApplication;
 import com.cyd.gameserver.bolt.core.client.BrokerClient;
 import com.cyd.gameserver.bolt.core.client.BrokerClientHelper;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 import org.springframework.data.mongodb.repository.config.EnableMongoRepositories;
 
 /**
@@ -23,5 +25,10 @@ public class StatusApplication {
 
         ServerConfig.init();
         ServerManager.init();
+    }
+
+    @Bean
+    public ActionFactoryBeanForSpring actionFactoryBeanForSpring(){
+        return ActionFactoryBeanForSpring.me();
     }
 }

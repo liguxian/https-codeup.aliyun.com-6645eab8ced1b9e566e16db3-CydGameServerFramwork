@@ -1,5 +1,6 @@
 package com.cyd.freeworld.logic.status.status.model.scene;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.cyd.freeworld.config.SceneConfig;
 import com.cyd.freeworld.logic.status.status.manager.ServerManager;
 import com.cyd.freeworld.model.AoiAreaData;
@@ -8,6 +9,8 @@ import com.cyd.freeworld.table.create.DTSys_Scene;
 import com.cyd.freeworld.table.create.DTSys_SceneListExt;
 import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
@@ -19,7 +22,8 @@ import java.util.Objects;
 /**
  * 场景
  */
-@Data
+@Getter
+@Setter
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PvpScene {
@@ -78,22 +82,17 @@ public class PvpScene {
         allAoiAreaDataList = currSceneConfig.getAllAoiAreaList();
         realAoiAreaDataList = currSceneConfig.getRealAoiAreaList();
         virtualAoiAreaDataList = currSceneConfig.getVirtualAoiAreaList();
+
+        if (CollectionUtil.isNotEmpty(allAoiAreaDataList)) {
+            allAoiAreaDataList.forEach(AoiAreaData::Init);
+        }
     }
 
     /**
      * 根据坐标获取区域
      */
     public AoiAreaData getAoiByPos(Vector3 pos) {
-        //先从服务器中的区域中查找
-        for (AoiAreaData aoiAreaData : realAoiAreaDataList) {
-            if (pos.getX() >= aoiAreaData.getTopLeftPos_X() && pos.getX() <= aoiAreaData.getBottomRightPos_X()
-                    && pos.getZ() >= aoiAreaData.getBottomRightPos_Z() && pos.getZ() <= aoiAreaData.getTopLeftPos_Z()
-            ) {
-                return aoiAreaData;
-            }
-        }
-        //再从服务器边界的区域中查找
-        for (AoiAreaData aoiAreaData : virtualAoiAreaDataList) {
+        for (AoiAreaData aoiAreaData : allAoiAreaDataList) {
             if (pos.getX() >= aoiAreaData.getTopLeftPos_X() && pos.getX() <= aoiAreaData.getBottomRightPos_X()
                     && pos.getZ() >= aoiAreaData.getBottomRightPos_Z() && pos.getZ() <= aoiAreaData.getTopLeftPos_Z()
             ) {

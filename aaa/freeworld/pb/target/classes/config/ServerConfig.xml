@@ -7,7 +7,7 @@
     <Servers>
         <Server serverId="1" ip="127.0.0.1" port="1301">
             <Scenes>
-                <Scene sceneId="1" aoiJsonDataPath="D:\gameDevelop\ServerCSharp\Release\SceneAOIJsonData\GameScene_DaLi.json" >
+                <Scene sceneId="3" aoiJsonDataPath="D:\gameDevelop\ServerCSharp\Release\SceneAOIJsonData\GameScene_DaLi.json" >
                     <RealAoi startId="1" endId="3" />
                     <RealAoi startId="7" endId="9" />
                     <RealAoi startId="13" endId="15" />
@@ -20,9 +20,9 @@
             </Scenes>
         </Server>
 
-        <Server serverId="2" ip="127.0.0.1" port="1302">
+        <!--<Server serverId="2" ip="127.0.0.1" port="1302">
             <Scenes>
-                <Scene sceneId="1" aoiJsonDataPath="D:\gameDevelop\ServerCSharp\Release\SceneAOIJsonData\GameScene_DaLi.json" >
+                <Scene sceneId="3" aoiJsonDataPath="D:\gameDevelop\ServerCSharp\Release\SceneAOIJsonData\GameScene_DaLi.json" >
                     <RealAoi startId="4" endId="6" />
                     <RealAoi startId="10" endId="12" />
                     <RealAoi startId="16" endId="18" />
@@ -33,6 +33,6 @@
                     <VirtualAoi startId="21" endId="24" />
                 </Scene>
             </Scenes>
-        </Server>
+        </Server>-->
     </Servers>
 </Root>

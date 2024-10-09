@@ -1,7 +1,5 @@
 package com.cyd.freeworld.logic.status.status.manager;
 
-import com.cyd.freeworld.config.Server;
-import com.cyd.freeworld.config.ServerConfig;
 import com.cyd.freeworld.logic.status.status.common.PlayerClient;
 import com.cyd.gameserver.action.skeleton.protocol.HeadMetadata;
 import lombok.experimental.UtilityClass;
@@ -17,14 +15,12 @@ public class ServerManager {
 
     public Map<Long, PlayerClient> playerClientMap = new NonBlockingHashMap<>();
 
-    public SceneManager sceneManager;
+    public SceneManager sceneManager = new SceneManager();
 
     //Buff管理器
     //public static IBuffScriptManager buffScriptManager;
 
     public void init() {
-        //初始化场景管理器
-        sceneManager = new SceneManager();
         sceneManager.init();
     }
 

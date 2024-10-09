@@ -3,7 +3,7 @@ package com.cyd.freeworld.logic.status.status.common.fsm;
 /**
  * 奔跑状态
  */
-public class RoleFSMRun extends RoleFSMStateBase{
+public class RoleFSMRun extends RoleFSMStateBase {
 
     public RoleFSMRun(RoleFSM roleFSM) {
         super(roleFSM);
@@ -15,18 +15,17 @@ public class RoleFSMRun extends RoleFSMStateBase{
     }
 
     @Override
-    public void onUpdate() {
+    public void onUpdate() throws Exception {
         getCurrRoleFSM().getCurrRoleClient().getRoleClientFSMHandler().run_OnUpdate();
     }
 
     @Override
-    public void onLeave() {
+    public void onLeave() throws Exception {
         getCurrRoleFSM().getCurrRoleClient().getRoleClientFSMHandler().run_OnLeave();
     }
 
     // 重置数据
-    public void onReset()
-    {
+    public void onReset() {
         getCurrRoleFSM().getCurrRoleClient().getRoleClientFSMHandler().run_OnReset();
     }
 }

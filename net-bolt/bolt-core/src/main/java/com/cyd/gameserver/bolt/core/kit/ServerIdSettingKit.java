@@ -52,7 +52,7 @@ public class ServerIdSettingKit {
      * </pre>
      *
      * @param flowContext 业务框架 flow上下文
-     * @param serverIds      一般从数据库中获取
+     * @param serverIds   一般从数据库中获取
      * @return true 变更成功
      */
     public boolean settingServerId(FlowContext flowContext, List<Integer> serverIds) {
@@ -64,11 +64,11 @@ public class ServerIdSettingKit {
         // 这个 userId 一般是首次建立连接时，系统随机分配的临时 id
         HeadMetadata headMetadata = flowContext.getRequest().getHeadMetadata();
         // 一般指用户的 channelId （来源于对外服的 channel 长连接）
-        String userChannelId = headMetadata.getChannelId();
+        long userId = headMetadata.getUserId();
 
         SettingUserServerIdMessage serverIdMessage = new SettingUserServerIdMessage()
                 .setServerIds(serverIds)
-                .setUserChannelId(userChannelId)
+                .setUserId(userId)
                 .setHeadMetadata(headMetadata)
                 .setStartTime(System.currentTimeMillis());
 

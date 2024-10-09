@@ -1,5 +1,6 @@
 package com.cyd.freeworld.logic.status.status.model.scene;
 
+import cn.hutool.core.collection.CollectionUtil;
 import com.cyd.freeworld.logic.status.status.common.RoleClientBase;
 import com.cyd.freeworld.logic.status.status.handler.PvpSceneLineHandler;
 import com.cyd.freeworld.model.AoiAreaData;
@@ -9,6 +10,8 @@ import com.cyd.freeworld.table.extCus.DTPVPSceneMonsterPointListExtCus;
 import com.cyd.gameserver.action.skeleton.core.flow.FlowContext;
 import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
@@ -17,7 +20,8 @@ import java.util.*;
 /**
  * 场景线
  */
-@Data
+@Getter
+@Setter
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PvpSceneLine {
@@ -62,7 +66,7 @@ public class PvpSceneLine {
      */
     Map<Integer, PvpSceneSpawnMonsterPoint> spawnMonsterPointMap = new HashMap<>();
 
-    //到上一帧时间(秒)
+    //到上一帧时间(毫秒)
     float deltaTime = 0;
 
     /**
@@ -87,6 +91,8 @@ public class PvpSceneLine {
                     handler.syncStatus();
                 } catch (InterruptedException e) {
                     throw new RuntimeException(e);
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
                 }
             }
         }).start();
@@ -96,17 +102,23 @@ public class PvpSceneLine {
      * 初始化场景区域
      */
     private void initAoiAreaData() {
-        for (AoiAreaData aoiAreaData : ownerPvpScene.getAllAoiAreaDataList()) {
-            allAoiAreaMap.put(aoiAreaData.getAreaId(), new PvpSceneAoiArea(aoiAreaData, this));
+        if (CollectionUtil.isNotEmpty(ownerPvpScene.getAllAoiAreaDataList())) {
+            for (AoiAreaData aoiAreaData : ownerPvpScene.getAllAoiAreaDataList()) {
+                allAoiAreaMap.put(aoiAreaData.getAreaId(), new PvpSceneAoiArea(aoiAreaData, this));
+            }
         }
 
-        for (AoiAreaData aoiAreaData : ownerPvpScene.getRealAoiAreaDataList()) {
-            realAoiAreaMap.put(aoiAreaData.getAreaId(), allAoiAreaMap.get(aoiAreaData.getAreaId()));
+        if (CollectionUtil.isNotEmpty(ownerPvpScene.getRealAoiAreaDataList())) {
+            for (AoiAreaData aoiAreaData : ownerPvpScene.getRealAoiAreaDataList()) {
+                realAoiAreaMap.put(aoiAreaData.getAreaId(), allAoiAreaMap.get(aoiAreaData.getAreaId()));
+            }
         }
 
-        for (AoiAreaData aoiAreaData : ownerPvpScene.getVirtualAoiAreaDataList()) {
-            PvpSceneAoiArea pvpSceneAoiArea = allAoiAreaMap.get(aoiAreaData.getAreaId()).setVirtual(true);
-            virtualAoiAreaMap.put(aoiAreaData.getAreaId(), pvpSceneAoiArea);
+        if (CollectionUtil.isNotEmpty(ownerPvpScene.getVirtualAoiAreaDataList())) {
+            for (AoiAreaData aoiAreaData : ownerPvpScene.getVirtualAoiAreaDataList()) {
+                PvpSceneAoiArea pvpSceneAoiArea = allAoiAreaMap.get(aoiAreaData.getAreaId()).setVirtual(true);
+                virtualAoiAreaMap.put(aoiAreaData.getAreaId(), pvpSceneAoiArea);
+            }
         }
     }
 
@@ -127,7 +139,7 @@ public class PvpSceneLine {
 
             //添加巡逻点
             int len = monsterPoint.PatrolXLength();
-            for (int i = 0; i< len; i++) {
+            for (int i = 0; i < len; i++) {
                 pVPSceneSpawnMonsterPoint.getPatrolPosList().add(new Vector3().setX(monsterPoint.PatrolX(i)).setY(monsterPoint.PatrolY(i)).setZ(monsterPoint.PatrolZ(i)));
             }
             //出生点也是一个巡逻点
@@ -138,13 +150,13 @@ public class PvpSceneLine {
     }
 
     // 告诉其他玩家角色进入场景线
-    public void roleEnterSceneLine(RoleClientBase roleClient, RoleClientBase otherRole, FlowContext flowContext) {
-        handler.roleEnterSceneLine(roleClient, otherRole, flowContext);
+    public void roleEnterSceneLine(RoleClientBase roleClient, List<Long> roleIds, FlowContext flowContext) {
+        handler.roleEnterSceneLine(roleClient, roleIds, flowContext);
     }
 
     // 告诉其他玩家角色进入场景线
-    public void roleLeaveSceneLine(RoleClientBase roleClient, RoleClientBase otherRole, FlowContext flowContext) {
-        handler.roleLeaveSceneLine(roleClient, otherRole, flowContext);
+    public void roleLeaveSceneLine(RoleClientBase roleClient, List<Long> roleIds, FlowContext flowContext) {
+        handler.roleLeaveSceneLine(roleClient, roleIds, flowContext);
     }
 
     /**

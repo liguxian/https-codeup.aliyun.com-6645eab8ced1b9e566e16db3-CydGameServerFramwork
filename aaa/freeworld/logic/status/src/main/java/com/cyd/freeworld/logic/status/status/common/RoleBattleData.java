@@ -2,7 +2,8 @@ package com.cyd.freeworld.logic.status.status.common;
 
 import com.cyd.freeworld.entity.role.RoleBattleInfo;
 import lombok.AccessLevel;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
@@ -11,7 +12,8 @@ import java.util.List;
 /**
  * 角色战斗信息
  */
-@Data
+@Getter
+@Setter
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class RoleBattleData {

@@ -48,12 +48,10 @@ public final class SettingUserServerIdMessageExternalProcessor extends AbstractA
     public void handleRequest(BizContext bizCtx, AsyncContext asyncCtx, SettingUserServerIdMessage request) {
 
         List<Integer> serverIds = request.getServerIds();
-        String channelId = request.getUserChannelId();
+        long userId = request.getUserId();
 
-        UserChannelId userChannelId = new UserChannelId(channelId);
-
-        // 当设置好玩家 id ，也表示着已经身份验证了（表示登录过了）。
-        boolean result = this.userSessions.setServerIds(userChannelId, serverIds);
+        // 当设置好玩家server id ，也表示着已经身份验证了（表示登录过了）。
+        boolean result = this.userSessions.setServerIds(userId, serverIds);
 
         SettingUserServerIdMessageResponse response = new SettingUserServerIdMessageResponse();
         response.setSuccess(result);
@@ -62,7 +60,7 @@ public final class SettingUserServerIdMessageExternalProcessor extends AbstractA
         asyncCtx.sendResponse(response);
 
         if (GlobalConfig.isExternalLog()) {
-            log.info("3 对外服设置用户id, userChannelId:{}, 真实serverIds:{}", userChannelId, serverIds);
+            log.info("3 对外服设置用户id, userId:{}, 真实serverIds:{}", userId, serverIds);
         }
     }
 

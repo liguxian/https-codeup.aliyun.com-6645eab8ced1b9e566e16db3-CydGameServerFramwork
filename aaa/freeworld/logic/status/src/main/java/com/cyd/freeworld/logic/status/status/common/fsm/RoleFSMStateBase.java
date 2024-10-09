@@ -1,12 +1,14 @@
 package com.cyd.freeworld.logic.status.status.common.fsm;
 
 
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 /**
  * 角色状态基类
  */
-@Data
+@Getter
+@Setter
 public abstract class RoleFSMStateBase {
 
     private RoleFSM currRoleFSM;
@@ -16,6 +18,6 @@ public abstract class RoleFSMStateBase {
     }
 
     public abstract void onEnter();
-    public abstract void onUpdate();
-    public abstract void onLeave();
+    public abstract void onUpdate() throws Exception;
+    public abstract void onLeave() throws Exception;
 }

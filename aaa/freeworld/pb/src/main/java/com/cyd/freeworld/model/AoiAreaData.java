@@ -2,14 +2,16 @@ package com.cyd.freeworld.model;
 
 import com.cyd.freeworld.pb.common.Vector3;
 import lombok.AccessLevel;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Data
+@Getter
+@Setter
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AoiAreaData {
@@ -27,7 +29,7 @@ public class AoiAreaData {
     List<Integer> ConnectAreaList;
 
     // 包含自己和关联区域的列表
-    List<Integer> AllAreaList;
+    List<Integer> AllAreaList = new ArrayList<>();
 
     //左上角坐标
     Double TopLeftPos_X;
@@ -46,10 +48,10 @@ public class AoiAreaData {
     double CellWith = 0.5f;
 
     // 可行走区域单元格数据
-    List<Integer> CellData;
+    List<Integer> CellData = new ArrayList<>();
 
     // 本区域单元格列表
-    List<AOIAreaDataCell> AreaDataCellList;
+    List<AOIAreaDataCell> AreaDataCellList = new ArrayList<>();
 
     public void Init() {
         TopLeftPos = new Vector3()
@@ -61,10 +63,6 @@ public class AoiAreaData {
                 .setX(Float.parseFloat(BottomRightPos_X.toString()))
                 .setY(Float.parseFloat(BottomRightPos_Y.toString()))
                 .setZ(Float.parseFloat(BottomRightPos_Z.toString()));
-
-        AreaDataCellList = new ArrayList<>();
-
-        AllAreaList = new ArrayList<>(AreaId);
         AllAreaList.addAll(ConnectAreaList);
 
         int index = 0;
@@ -90,7 +88,8 @@ public class AoiAreaData {
         return false;
     }
 
-    @Data
+    @Getter
+    @Setter
     public class AOIAreaDataCell {
         private Vector3 topLeftPos;
         private Vector3 bottomRightPos;

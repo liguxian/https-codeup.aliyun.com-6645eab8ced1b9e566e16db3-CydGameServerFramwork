@@ -63,7 +63,7 @@ public class RequestMessageStatusClientProcessor extends AbstractAsyncUserProces
             //如果方法参数有FlowContext，给FlowContext绑定用户信息
             ActionCommand actionCommand = flowContext.getActionCommand();
             for (ActionCommand.ParamInfo paramInfo : actionCommand.getParamInfos()) {
-                if(paramInfo.isExtension()) {
+                if (paramInfo.isExtension()) {
                     long userId = request.getHeadMetadata().getUserId();
                     PlayerClient playerClient = ServerManager.playerClientMap.get(userId);
                     flowContext.option(FlowAttr.actionBizParam, playerClient);

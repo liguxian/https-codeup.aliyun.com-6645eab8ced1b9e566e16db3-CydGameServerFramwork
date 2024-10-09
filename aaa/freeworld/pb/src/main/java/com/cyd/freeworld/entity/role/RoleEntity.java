@@ -5,7 +5,8 @@ import com.cyd.freeworld.entity.Task.TaskEntity;
 import com.cyd.freeworld.entity.skill.SkillEntity;
 import com.cyd.freeworld.pb.common.Vector3;
 import lombok.AccessLevel;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -16,7 +17,8 @@ import java.util.List;
 import java.util.Map;
 
 @Document(collection = "role")
-@Data
+@Getter
+@Setter
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class RoleEntity extends BaseEntity {

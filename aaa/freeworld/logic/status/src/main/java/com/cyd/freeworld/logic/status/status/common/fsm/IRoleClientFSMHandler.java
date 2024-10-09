@@ -22,9 +22,9 @@ public interface IRoleClientFSMHandler {
 
     void run_OnEnter();
 
-    void run_OnUpdate();
+    void run_OnUpdate() throws Exception;
 
-    void run_OnLeave();
+    void run_OnLeave() throws Exception;
 
     void attack_OnEnter();
 
