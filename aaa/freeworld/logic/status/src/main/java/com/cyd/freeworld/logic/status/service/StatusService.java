@@ -67,10 +67,16 @@ public class StatusService {
         //如果玩家新进入的场景和aoi不在本服务器中，则从ServerManager的角色列表中移除，且玩家不在本服务器边界的情况时，要更新玩家信息到数据库
         //玩家进入服务器时要从数据库拉取玩家数据，离开服务器(包括进入边界区域)时要保存玩家数据到数据库
         PvpSceneAoiArea newSceneAoiArea = ServerManager.sceneManager.getSceneAoi(c2ES_enterScene.getSceneId(), c2ES_enterScene.getAoiId());
-        if (Objects.isNull(newSceneAoiArea)) {
+        if (Objects.isNull(newSceneAoiArea)) { //离开本服务器
             ServerManager.playerClientMap.remove(roleId);
-        } else {
-            if (!newSceneAoiArea.isVirtual()) {
+            //玩家传送到其他服务器，保存角色信息
+            if(!sceneAoiArea.isVirtual()) {
+                playerClient.updateRoleEntity();
+                RoleManager.saveRoleEntity(playerClient.getRoleEntity());
+            }
+        } else { //还在本服务器
+            //从本服务器区域进入边界区域，保存玩家信息
+            if (!sceneAoiArea.isVirtual() && newSceneAoiArea.isVirtual()) {
                 playerClient.updateRoleEntity();
                 RoleManager.saveRoleEntity(playerClient.getRoleEntity());
             }

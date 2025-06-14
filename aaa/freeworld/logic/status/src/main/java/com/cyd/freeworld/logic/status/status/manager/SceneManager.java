@@ -3,6 +3,7 @@ package com.cyd.freeworld.logic.status.status.manager;
 import com.cyd.freeworld.config.SceneConfig;
 import com.cyd.freeworld.config.Server;
 import com.cyd.freeworld.config.ServerConfig;
+import com.cyd.freeworld.logic.status.status.common.PlayerClient;
 import com.cyd.freeworld.logic.status.status.model.scene.PvpScene;
 import com.cyd.freeworld.logic.status.status.model.scene.PvpSceneAoiArea;
 import com.cyd.freeworld.model.AoiAreaData;
@@ -39,10 +40,12 @@ public class SceneManager {
      * @return
      */
     public PvpSceneAoiArea getSceneAoiByRole(long roleId) {
-        for (PvpScene pvpScene : sceneMap.values()) {
-            return pvpScene.getSceneAoiByRoleId(roleId);
-        }
-        return null;
+        PlayerClient playerClient = ServerManager.playerClientMap.get(roleId);
+        if (Objects.isNull(playerClient)) return null;
+        //获取角色所在场景
+        PvpScene pvpScene = sceneMap.get(playerClient.getCurrSceneId());
+        if (Objects.isNull(pvpScene)) return null;
+        return pvpScene.getSceneAoiByRoleIdAndAoiId(roleId, playerClient.getCurrAoiId());
     }
 
     /**
@@ -50,10 +53,8 @@ public class SceneManager {
      */
     public PvpSceneAoiArea getSceneAoi(Integer sceneId, Integer aoiId) {
         PvpScene pvpScene = sceneMap.get(sceneId);
-        if (Objects.nonNull(pvpScene)) {
-            return pvpScene.getSceneAoiByAoiId(aoiId);
-        }
-        return null;
+        if (Objects.isNull(pvpScene)) return null;
+        return pvpScene.getSceneAoiByAoiId(aoiId);
     }
 
     /**
@@ -62,7 +63,7 @@ public class SceneManager {
     public AoiAreaData getSceneAoi(Integer sceneId, Vector3 pos) {
         PvpScene pvpScene = sceneMap.get(sceneId);
 
-        if(Objects.nonNull(pvpScene)) {
+        if (Objects.nonNull(pvpScene)) {
             return pvpScene.getAoiByPos(pos);
         }
 

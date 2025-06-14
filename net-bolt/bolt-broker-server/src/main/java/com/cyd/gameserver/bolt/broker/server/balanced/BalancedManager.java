@@ -67,7 +67,7 @@ public class BalancedManager {
         BrokerClientLoadBalanced loadBalanced = this.getLoadBalanced(brokerClientProxy.getBrokerClientType());
         loadBalanced.remove(brokerClientProxy);
 
-//        refMap.remove(address);
+        refMap.remove(address);
         return brokerClientProxy;
     }
 

@@ -8,7 +8,7 @@ import com.cyd.freeworld.api.login.domain.login.vo.InitVo;
 import com.cyd.freeworld.cache.helper.RedisHelper;
 import com.cyd.freeworld.common.config.ChannelConfig;
 import com.cyd.freeworld.common.entity.ChannelEntity;
-import com.cyd.freeworld.common.utils.BeanConvert;
+import com.cyd.freeworld.common.utils.CommonUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -28,7 +28,7 @@ public class InitService {
     public InitDto init(InitVo vo) {
         ChannelEntity channelEntity = ChannelConfig.get(vo.getChannelId(), vo.getInnerVersion());
         if(ObjectUtil.isNotNull(channelEntity)) {
-            return BeanConvert.convertObject(channelEntity, InitDto.class)
+            return CommonUtils.copy(channelEntity, InitDto.class)
                     .setServerTime(System.currentTimeMillis());
         }
         return null;

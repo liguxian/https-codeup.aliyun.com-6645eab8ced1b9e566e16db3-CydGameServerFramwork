@@ -135,4 +135,20 @@ public class PvpScene {
         }
         return null;
     }
+
+    /**
+     * 根据角色id和aoiId查找其所在区域
+     *
+     * @param roleId
+     * @return
+     */
+    public PvpSceneAoiArea getSceneAoiByRoleIdAndAoiId(Long roleId, Integer aoiAreaId) {
+        for (PvpSceneLine sceneLine : sceneLineMap.values()) {
+            PvpSceneAoiArea pvpSceneAoiArea = sceneLine.getSceneAoiByRoleIdAndAoiAreaId(roleId, aoiAreaId);
+            if(Objects.nonNull(pvpSceneAoiArea)) {
+                return pvpSceneAoiArea;
+            }
+        }
+        return null;
+    }
 }

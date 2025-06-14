@@ -206,4 +206,28 @@ public class PvpSceneLine {
 
         return null;
     }
+
+    /**
+     * 根绝角色id和区域id获取区域
+     *
+     * @param roleId
+     * @return
+     */
+    public PvpSceneAoiArea getSceneAoiByRoleIdAndAoiAreaId(Long roleId, Integer aoiAreaId) {
+        PvpSceneAoiArea pvpSceneAoiArea = realAoiAreaMap.get(aoiAreaId);
+        if(Objects.isNull(pvpSceneAoiArea)) {
+            pvpSceneAoiArea = virtualAoiAreaMap.get(aoiAreaId);
+            if(Objects.isNull(pvpSceneAoiArea)) {
+                return null;
+            }
+        }
+
+        for (RoleClientBase roleClientBase : pvpSceneAoiArea.getRoleClientList()) {
+            if (roleClientBase.getRoleId() == roleId) {
+                return pvpSceneAoiArea;
+            }
+        }
+
+        return null;
+    }
 }

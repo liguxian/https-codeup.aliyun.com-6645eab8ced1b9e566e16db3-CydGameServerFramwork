@@ -12,7 +12,7 @@ import com.cyd.freeworld.common.exception.ServiceException;
 import com.cyd.freeworld.cache.helper.RedisHelper;
 import com.cyd.freeworld.common.enums.NumericEnum;
 import com.cyd.freeworld.common.enums.UniqueIdTypeEnum;
-import com.cyd.freeworld.common.utils.BeanConvert;
+import com.cyd.freeworld.common.utils.CommonUtils;
 import com.cyd.freeworld.common.utils.UniqueIdUtil;
 import com.cyd.freeworld.login.entity.ServerEntity;
 import com.cyd.freeworld.login.entity.UserEntity;
@@ -67,13 +67,13 @@ public class UserService {
         }
 
         //3.写入MongoDB
-        UserEntity userEntity = BeanConvert.convertObject(vo, UserEntity.class);
+        UserEntity userEntity = CommonUtils.copy(vo, UserEntity.class);
         userEntity.setId(UniqueIdUtil.getIdByType(UniqueIdTypeEnum.USER.getCode()));
         userEntity.setIsDelete(NumericEnum.ZERO.getCode());
         userEntity.create();
         userRepository.insert(userEntity);
 
-        return BeanConvert.convertObject(userEntity, LoginDto.class)
+        return CommonUtils.copy(userEntity, LoginDto.class)
                 .setServers(serverList(new ServerListVo().setAccountId(userEntity.getId())));
     }
 
@@ -108,7 +108,7 @@ public class UserService {
             RedisHelper.hashPut("login_user", StrUtil.format("{}_{}", vo.getUserName(), vo.getPassword()), userEntity);
         }
 
-        return BeanConvert.convertObject(userEntity, LoginDto.class)
+        return CommonUtils.copy(userEntity, LoginDto.class)
                 .setServers(serverList(new ServerListVo().setAccountId(userEntity.getId())));
     }
 
@@ -123,7 +123,7 @@ public class UserService {
             List<ServerEntity> serverEntities = serverRepository.findAll(sort);
             List<ServerListDto> serverListDtos = new ArrayList<>();
             for (ServerEntity serverEntity : serverEntities) {
-                    ServerListDto serverListDto = BeanConvert.convertObject(serverEntity, ServerListDto.class);
+                    ServerListDto serverListDto = CommonUtils.copy(serverEntity, ServerListDto.class);
                     serverListDto.setStatus(ServerStatusEnum.getDescByStatus(serverEntity.getStatus()));
                     serverListDtos.add(serverListDto);
             }

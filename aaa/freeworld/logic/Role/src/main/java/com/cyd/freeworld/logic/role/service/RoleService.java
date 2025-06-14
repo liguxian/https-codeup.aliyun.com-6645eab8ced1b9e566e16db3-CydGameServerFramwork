@@ -6,7 +6,7 @@ import com.cyd.freeworld.cmd.StatusCmdModule;
 import com.cyd.freeworld.common.enums.MsgErrorInfo;
 import com.cyd.freeworld.common.enums.NumericEnum;
 import com.cyd.freeworld.common.enums.UniqueIdTypeEnum;
-import com.cyd.freeworld.common.utils.BeanConvert;
+import com.cyd.freeworld.common.utils.CommonUtils;
 import com.cyd.freeworld.common.utils.UniqueIdUtil;
 import com.cyd.freeworld.config.ServerConfig;
 import com.cyd.freeworld.entity.role.RoleBattleInfo;
@@ -61,17 +61,17 @@ public class RoleService {
         List<SimpleRoleEntity> simpleRoleEntities = RedisHelper.listGet("freeworld:user:searchRole:" + userId + "_searchRole", 0, -1, SimpleRoleEntity.class);
         if (CollectionUtil.isNotEmpty(simpleRoleEntities)) {
             for (SimpleRoleEntity simpleRoleEntity : simpleRoleEntities) {
-                ES2C_RoleList_Item es2C_roleList_item = BeanConvert.convertObject(simpleRoleEntity, ES2C_RoleList_Item.class).setRoleId(simpleRoleEntity.getId());
+                ES2C_RoleList_Item es2C_roleList_item = CommonUtils.copy(simpleRoleEntity, ES2C_RoleList_Item.class).setRoleId(simpleRoleEntity.getId());
                 items.add(es2C_roleList_item);
             }
         } else {
             List<RoleEntity> roleEntities = roleRepository.findByUserIdAndIsDeleteOrderByUpdateTimeDesc(userId, NumericEnum.ZERO.getCode());
             for (RoleEntity roleEntity : roleEntities) {
-                ES2C_RoleList_Item es2C_roleList_item = BeanConvert.convertObject(roleEntity, ES2C_RoleList_Item.class).setRoleId(roleEntity.getId());
+                ES2C_RoleList_Item es2C_roleList_item = CommonUtils.copy(roleEntity, ES2C_RoleList_Item.class).setRoleId(roleEntity.getId());
                 items.add(es2C_roleList_item);
-                simpleRoleEntities.add(BeanConvert.convertObject(roleEntity, SimpleRoleEntity.class));
+                simpleRoleEntities.add(CommonUtils.copy(roleEntity, SimpleRoleEntity.class));
             }
-            //添加到redis中
+            //添加到redis中 
             RedisHelper.leftPushAll("freeworld:user:searchRole:" + userId + "_searchRole", new ArrayList<>(simpleRoleEntities));
         }
 
@@ -128,7 +128,7 @@ public class RoleService {
             //Y轴旋转
             Float rotationY = Float.parseFloat(split[4]);
 
-            RoleEntity roleEntity = BeanConvert.convertObject(c2ES_CreateRole, RoleEntity.class)
+            RoleEntity roleEntity = CommonUtils.copy(c2ES_CreateRole, RoleEntity.class)
                     .setLevel(1)
                     .setBattleInfo(battleInfo)
                     .setCurrSceneId(currSceneId)
@@ -140,7 +140,7 @@ public class RoleService {
             roleRepository.insert(roleEntity);
 
             //加入redis
-            RedisHelper.leftPushAll("freeworld:user:searchRole:" + c2ES_CreateRole.getUserId() + "_searchRole", Collections.singleton(BeanConvert.convertObject(roleEntity, SimpleRoleEntity.class)));
+            RedisHelper.leftPushAll("freeworld:user:searchRole:" + c2ES_CreateRole.getUserId() + "_searchRole", Collections.singleton(CommonUtils.copy(roleEntity, SimpleRoleEntity.class)));
 
             return new ES2C_CreateRole().setRoleId(roleEntity.getId());
         } catch (Throwable e) {
@@ -164,7 +164,7 @@ public class RoleService {
         Boolean success = UserIdSettingKit.settingUserId(flowContext, roleEntity.getId());
         MsgErrorInfo.ENTER_GAME_ERROR.assertTrue(success);
 
-        return BeanConvert.convertObject(roleEntity, ES2C_EnterGameComplete.class)
+        return CommonUtils.copy(roleEntity, ES2C_EnterGameComplete.class)
                 .setRoleId(roleEntity.getId())
                 .setCurrHP(roleEntity.getBattleInfo().getCurrHp())
                 .setCurrMP(roleEntity.getBattleInfo().getCurrMp())

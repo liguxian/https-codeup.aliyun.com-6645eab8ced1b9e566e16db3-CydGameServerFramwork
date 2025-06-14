@@ -86,7 +86,7 @@ public abstract non-sealed class AbstractBrokerClientStartup implements BrokerCl
             brokerClientBuilder = createBrokerClientBuilder();
         }
 
-        Objects.requireNonNull(brokerClientBuilder, "BrokerClient 构建起必须要有");
+        Objects.requireNonNull(brokerClientBuilder, "BrokerClient 构建器必须要有");
 
         brokerClientBuilder
                 .brokerAddress(brokerAddress)
