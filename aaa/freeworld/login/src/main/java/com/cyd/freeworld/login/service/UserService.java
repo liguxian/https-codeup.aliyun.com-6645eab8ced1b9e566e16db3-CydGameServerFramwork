@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class UserService {
@@ -99,7 +100,7 @@ public class UserService {
             throw new ServiceException("用户名或密码错误");
         }
         //如果账号存在 并且换了设备 更新设备信息
-        if (userEntity != null && (userEntity.getChannelId() != vo.getChannelId() || !userEntity.getDeviceIdentifier().equalsIgnoreCase(vo.getDeviceIdentifier()) || !userEntity.getDeviceModel().equalsIgnoreCase(vo.getDeviceModel()))) {
+        if (!Objects.equals(userEntity.getChannelId(), vo.getChannelId()) || !userEntity.getDeviceIdentifier().equalsIgnoreCase(vo.getDeviceIdentifier()) || !userEntity.getDeviceModel().equalsIgnoreCase(vo.getDeviceModel())) {
             userEntity.setChannelId(vo.getChannelId());
             userEntity.setDeviceIdentifier(vo.getDeviceIdentifier());
             userEntity.setDeviceModel(vo.getDeviceModel());

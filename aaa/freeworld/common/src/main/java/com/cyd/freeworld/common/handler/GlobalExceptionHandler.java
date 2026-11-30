@@ -10,6 +10,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ServiceException.class)
     public GeneralResult serviceExceptionHandler(ServiceException ex){
-        return GeneralResult.error(ex.getCode() != null ? Integer.valueOf(ex.getCode()) : 40200, ex.getMessage());
+        return GeneralResult.error(ex.getCode() != null ? Integer.parseInt(ex.getCode()) : 40200, ex.getMessage());
     }
 }

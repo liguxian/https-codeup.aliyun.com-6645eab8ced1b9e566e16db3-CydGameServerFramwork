@@ -16,6 +16,7 @@ public enum MsgErrorInfo implements MsgExceptionInfo {
     NICKNAME_EXIST(10008, "昵称已存在"),
     ENTER_GAME_ERROR(10009, "进入游戏失败"),
     ENTER_SCENE_ERROR(10010, "进入场景失败"),
+    OFF_LINE_ERROR(10011, "下线失败"),
     ;
 
     final int code;

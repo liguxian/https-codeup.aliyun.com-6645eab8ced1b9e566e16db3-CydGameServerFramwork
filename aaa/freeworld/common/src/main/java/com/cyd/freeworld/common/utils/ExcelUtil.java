@@ -9,7 +9,6 @@ import java.lang.reflect.Field;
 import java.util.*;
 
 public class ExcelUtil {
-
     /**
      * 将Excel转换为实体类集合
      * @param file          excel文件
@@ -40,7 +39,6 @@ public class ExcelUtil {
                     //为空，则从集合中取出上一次存储的值
                     o.set(i,tempMap.get(i));
                 }
-
             }
             try {
                 //将处理后的List<Object>对象转换为实体对象
@@ -49,7 +47,6 @@ public class ExcelUtil {
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-
         });
         //关闭流
         reader.close();
@@ -82,7 +79,6 @@ public class ExcelUtil {
             }
             //设置属性值
             field.set(entity,o);
-
         }
         return entity;
     }

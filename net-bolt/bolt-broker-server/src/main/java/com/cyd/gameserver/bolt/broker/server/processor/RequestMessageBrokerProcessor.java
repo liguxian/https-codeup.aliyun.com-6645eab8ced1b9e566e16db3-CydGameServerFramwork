@@ -14,7 +14,10 @@ import com.cyd.gameserver.bolt.broker.server.aware.BrokerServerAware;
 import com.cyd.gameserver.bolt.broker.server.balanced.BalancedManager;
 import com.cyd.gameserver.bolt.broker.server.balanced.BrokerClientProxy;
 import com.cyd.gameserver.bolt.broker.server.balanced.ExternalBrokerClientLoadBalanced;
+import com.cyd.gameserver.bolt.broker.server.kit.EndPointClientIdKit;
+import com.cyd.gameserver.bolt.common.cmd.CmdRegions;
 import com.cyd.gameserver.bolt.core.aware.BrokerClientAware;
+import com.cyd.gameserver.bolt.core.aware.CmdRegionsAware;
 import com.cyd.gameserver.bolt.core.client.BrokerClient;
 import com.cyd.gameserver.bolt.core.common.AbstractAsyncUserProcessor;
 import com.cyd.gameserver.bolt.core.common.GlobalConfig;
@@ -31,10 +34,13 @@ import java.util.Objects;
  * 网关接收对外服消息，转发给逻辑服
  */
 @Slf4j(topic = LogName.MsgTransferTopic)
-public class RequestMessageBrokerProcessor extends AbstractAsyncUserProcessor<RequestMessage> implements BrokerServerAware {
+public class RequestMessageBrokerProcessor extends AbstractAsyncUserProcessor<RequestMessage> implements BrokerServerAware, CmdRegionsAware {
 
     @Setter
     BrokerServer brokerServer;
+
+    @Setter
+    CmdRegions cmdRegions;
 
     @Override
     public void handleRequest(BizContext bizContext, AsyncContext asyncContext, RequestMessage request) {
@@ -53,15 +59,11 @@ public class RequestMessageBrokerProcessor extends AbstractAsyncUserProcessor<Re
             return;
         }
 
+        EndPointClientIdKit.endPointClientId(headMetadata, this.cmdRegions);
         //设置进程号
         headMetadata.setWithNo(brokerServer.getWithNo());
 
         List<BrokerClientProxy> brokerClientProxyList = brokerClientRegion.getBrokerClientProxy(headMetadata);
-        if (brokerClientRegion == null) {
-            //  通知对外服， 路由不存在
-            extractedNotRoute(bizContext, request);
-            return;
-        }
 
         try{
             for (BrokerClientProxy brokerClientProxy : brokerClientProxyList) {

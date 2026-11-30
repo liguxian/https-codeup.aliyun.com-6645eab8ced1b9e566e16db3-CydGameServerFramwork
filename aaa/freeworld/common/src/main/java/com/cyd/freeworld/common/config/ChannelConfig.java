@@ -7,10 +7,8 @@ import org.dom4j.Document;
 import org.dom4j.DocumentException;
 import org.dom4j.Element;
 import org.dom4j.io.SAXReader;
-import org.springframework.core.io.ResourceLoader;
 
 import java.io.File;
-import java.io.InputStream;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -35,7 +33,7 @@ public class ChannelConfig {
             // 通过document对象获取根节点bookstore
             Element root = document.getRootElement();
             // 通过element对象的elementIterator方法获取迭代器
-            Iterator it = root.elementIterator();
+            Iterator<Element> it = root.elementIterator();
             // 遍历迭代器，获取根节点中的信息
             while (it.hasNext()) {
                 Element channel = (Element) it.next();

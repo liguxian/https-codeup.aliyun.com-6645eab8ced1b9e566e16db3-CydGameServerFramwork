@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.ArrayList;
@@ -21,11 +23,22 @@ import java.util.Map;
 @Setter
 @Accessors(chain = true)
 @FieldDefaults(level = AccessLevel.PRIVATE)
+/**
+ * Annotation for defining a compound index in MongoDB.
+ * This annotation allows to specify a composite index on multiple fields.
+ *
+ * @param name The name of the index. This name must be unique within the collection.
+ * @param def The index definition, specifying the fields to be indexed and their order (1 for ascending, -1 for descending).
+ * @param unique Whether the index should enforce uniqueness for the indexed fields.
+ */
+@CompoundIndex(name = "nickname_delete_idx", def = "{'nickName': 1, 'isDelete': 1}")
+@CompoundIndex(name = "userid_delete_idx", def = "{'userId': 1, 'isDelete': 1}")
 public class RoleEntity extends BaseEntity {
 
     /**
      * 账号
      */
+    @Indexed
     long userId;
 
     /**
@@ -41,6 +54,7 @@ public class RoleEntity extends BaseEntity {
     /**
      * 昵称
      */
+    @Indexed(unique = true)
     String nickName;
 
     /**

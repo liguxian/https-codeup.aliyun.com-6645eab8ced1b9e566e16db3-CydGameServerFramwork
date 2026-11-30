@@ -18,10 +18,6 @@ public interface UserSession extends AttrOptionDynamic {
 
     long getUserId();
 
-    void setServerIds(List<Integer> serverIds);
-
-    List<Integer> getServerIds();
-
     /**
      * 是否已认证
      * @return

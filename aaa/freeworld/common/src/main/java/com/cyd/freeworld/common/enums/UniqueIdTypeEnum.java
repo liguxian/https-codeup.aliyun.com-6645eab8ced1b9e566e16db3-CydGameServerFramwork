@@ -10,9 +10,9 @@ public enum UniqueIdTypeEnum {
     ROLE(3, "角色id"),
     ;
 
-    private Integer code;
+    private final Integer code;
 
-    private String description;
+    private final String description;
 
     UniqueIdTypeEnum(Integer code, String description) {
         this.code = code;

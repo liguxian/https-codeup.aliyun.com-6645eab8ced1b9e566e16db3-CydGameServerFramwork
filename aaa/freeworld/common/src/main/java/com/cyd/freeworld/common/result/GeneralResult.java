@@ -1,5 +1,6 @@
 package com.cyd.freeworld.common.result;
 
+import java.io.Serial;
 import java.io.Serializable;
 
 /**
@@ -8,6 +9,7 @@ import java.io.Serializable;
  **/
 public class GeneralResult<T> extends CommonResponse implements Serializable {
 
+    @Serial
     private static final long serialVersionUID = 2523377728598055414L;
     private T result;
     private boolean isSuccess;

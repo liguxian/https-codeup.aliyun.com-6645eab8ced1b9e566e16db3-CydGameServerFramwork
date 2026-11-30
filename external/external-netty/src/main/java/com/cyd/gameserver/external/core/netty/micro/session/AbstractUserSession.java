@@ -12,6 +12,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
+import org.jctools.maps.NonBlockingHashSet;
 
 import java.util.List;
 import java.util.Objects;
@@ -29,7 +30,10 @@ abstract class AbstractUserSession implements UserSession {
     long userId;
 
     @Setter
-    List<Integer>  serverIds;
+    List<Integer> serverIds;
+
+    @Setter
+    int centerServerId;
 
     /**
      * 玩家到对外服的ping
@@ -42,15 +46,15 @@ abstract class AbstractUserSession implements UserSession {
 
     UserChannelId userChannelId;
 
+    AbstractUserSession() {
+        // 玩家绑定的多个游戏逻辑服记录
+        this.option(UserSessionOption.bindingLogicServerIdSet, new NonBlockingHashSet<>());
+    }
+
     public void employ(RequestMessage requestMessage) {
         HeadMetadata headMetadata = requestMessage.getHeadMetadata();
         // 设置请求用户的id
         headMetadata.setUserId(this.userId);
-
-        //设置玩家所在状态逻辑服
-        if(serverIds != null && serverIds.size() > 0) {
-            headMetadata.setEndPointClientIds(serverIds);
-        }
 
         //设置玩家ping
         headMetadata.setPing(ping);
@@ -76,7 +80,7 @@ abstract class AbstractUserSession implements UserSession {
     }
 
     @Override
-    public void setUserId(long userId){
+    public void setUserId(long userId) {
         this.userId = userId;
         //设置已认证
         this.option(UserSessionOption.verifyIdentify, true);
@@ -99,11 +103,11 @@ abstract class AbstractUserSession implements UserSession {
 
     @Override
     public boolean equals(Object obj) {
-        if(userChannelId == obj) {
+        if (userChannelId == obj) {
             return true;
         }
 
-        if(!(obj instanceof AbstractUserSession that)) {
+        if (!(obj instanceof AbstractUserSession that)) {
             return false;
         }
 

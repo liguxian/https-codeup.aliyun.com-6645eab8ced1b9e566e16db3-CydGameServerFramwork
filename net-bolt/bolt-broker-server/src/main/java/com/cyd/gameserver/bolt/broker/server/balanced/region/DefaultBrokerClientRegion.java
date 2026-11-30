@@ -4,6 +4,7 @@ import com.cyd.gameserver.action.skeleton.protocol.HeadMetadata;
 import com.cyd.gameserver.bolt.broker.server.balanced.BrokerClientProxy;
 import com.cyd.gameserver.bolt.core.loadbalance.ElementSelector;
 import com.cyd.gameserver.bolt.core.loadbalance.RandomElementSelector;
+import com.cyd.gameserver.common.kit.ArrayKit;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
@@ -40,13 +41,13 @@ public class DefaultBrokerClientRegion implements BrokerClientRegion {
 
     @Override
     public List<BrokerClientProxy> getBrokerClientProxy(HeadMetadata headMetadata) {
-        List<Integer> endPointClientIds = headMetadata.getEndPointClientIds();
+        int[] endPointClientIds = headMetadata.getEndPointClientIds();
 
         List<BrokerClientProxy> brokerClientProxyList = new ArrayList<>();
-        if (endPointClientIds != null && endPointClientIds.size() > 0) {
-            for (Map.Entry<Integer, BrokerClientProxy> brokerClientProxyEntry : brokerClientProxyMap.entrySet()) {
-                if (endPointClientIds.contains(brokerClientProxyEntry.getKey())) {
-                    brokerClientProxyList.add(brokerClientProxyEntry.getValue());
+        if (!ArrayKit.isEmpty(endPointClientIds)) {
+            for (int endPointClientId : endPointClientIds) {
+                if (brokerClientProxyMap.containsKey(endPointClientId)) {
+                    brokerClientProxyList.add(brokerClientProxyMap.get(endPointClientId));
                 }
             }
             if(brokerClientProxyList.size() > 0) {

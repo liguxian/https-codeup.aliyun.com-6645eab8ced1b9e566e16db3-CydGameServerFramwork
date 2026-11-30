@@ -5,7 +5,6 @@ import com.cyd.freeworld.logic.status.status.common.fsm.IRoleClientFSMHandler;
 import com.cyd.freeworld.logic.status.status.common.fsm.RoleFSM;
 import com.cyd.freeworld.pb.common.Vector3;
 import lombok.AccessLevel;
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;

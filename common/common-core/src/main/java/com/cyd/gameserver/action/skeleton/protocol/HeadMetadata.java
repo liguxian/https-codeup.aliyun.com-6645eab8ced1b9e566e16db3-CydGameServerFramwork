@@ -29,14 +29,35 @@ public class HeadMetadata implements Serializable {
     int cmdMerge;
 
     /**
-     * 来源逻辑服id（包括对外服）
+     * 来源逻辑服 client id
+     * <pre>
+     *     比如是对外服发起的请求，这个来源就是对外服的 clientId
+     *     clientId 指的是 服务器的唯一id
+     *
+     *     see {@link com.cyd.gameserver.common.kit.HashKit}
+     * </pre>
      */
     int sourceClientId;
 
     /**
-     * 目标逻辑服id
+     * 中心服id
      */
-    List<Integer> endPointClientIds;
+    int sourceCenterId;
+
+    /**
+     * 目标逻辑服 endPointClientId
+     * <pre>
+     *     用于指定请求由哪个服务器处理
+     *
+     *     比如两个象棋服（游戏逻辑服） A，B
+     *     玩家李雷和韩梅梅在对局时，如果在 象棋服A 玩的，那么之后的请求都要分配给 象棋服A 来处理。
+     *
+     *     endPointClientId 指的是 服务器的唯一id
+     *
+     *     see {@link com.cyd.gameserver.common.kit.HashKit}
+     * </pre>
+     */
+    int[] endPointClientIds;
 
     /**
      * 玩家到对外服的ping

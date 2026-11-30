@@ -14,7 +14,7 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Server {
 
-    Integer serverId;
+    String serverId;
 
     String ip;
 

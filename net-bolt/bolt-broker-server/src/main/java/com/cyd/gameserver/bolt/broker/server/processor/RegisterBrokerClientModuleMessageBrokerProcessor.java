@@ -9,6 +9,8 @@ import com.cyd.gameserver.bolt.broker.server.aware.BrokerClientModulesAware;
 import com.cyd.gameserver.bolt.broker.server.aware.BrokerServerAware;
 import com.cyd.gameserver.bolt.broker.server.balanced.BrokerClientProxy;
 import com.cyd.gameserver.bolt.broker.server.service.BrokerClientModules;
+import com.cyd.gameserver.bolt.common.cmd.CmdRegions;
+import com.cyd.gameserver.bolt.core.aware.CmdRegionsAware;
 import com.cyd.gameserver.bolt.core.client.BrokerClientType;
 import com.cyd.gameserver.bolt.core.common.GlobalConfig;
 import com.cyd.gameserver.bolt.core.message.BrokerClientModuleMessage;
@@ -23,13 +25,17 @@ import java.util.function.Consumer;
 
 @Slf4j(topic = LogName.CommonStdout)
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class RegisterBrokerClientModuleMessageBrokerProcessor extends AsyncUserProcessor<BrokerClientModuleMessage> implements BrokerServerAware, BrokerClientModulesAware {
+public class RegisterBrokerClientModuleMessageBrokerProcessor extends AsyncUserProcessor<BrokerClientModuleMessage>
+        implements BrokerServerAware, BrokerClientModulesAware, CmdRegionsAware {
 
     @Setter
     BrokerServer brokerServer;
 
     @Setter
     BrokerClientModules brokerClientModules;
+
+    @Setter
+    CmdRegions cmdRegions;
 
     @Override
     public void handleRequest(BizContext bizContext, AsyncContext asyncContext, BrokerClientModuleMessage brokerClientModuleMessage) {
@@ -82,6 +88,7 @@ public class RegisterBrokerClientModuleMessageBrokerProcessor extends AsyncUserP
      * @param brokerClientModuleMessage
      */
     private void extractedLogic(BrokerClientModuleMessage brokerClientModuleMessage) {
+        cmdRegions.loading(brokerClientModuleMessage);
         Consumer<BrokerClientProxy> consumer = proxy -> {
             try {
                 proxy.oneway(brokerClientModuleMessage);

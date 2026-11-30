@@ -23,6 +23,7 @@ import com.cyd.gameserver.action.skeleton.core.communication.BrokerClientContext
 import com.cyd.gameserver.action.skeleton.core.flow.FlowContext;
 import com.cyd.gameserver.action.skeleton.core.flow.attr.FlowAttr;
 import com.cyd.gameserver.action.skeleton.protocol.HeadMetadata;
+import com.cyd.gameserver.action.skeleton.protocol.processor.EndPointOperationEnum;
 import com.cyd.gameserver.bolt.core.client.BrokerClient;
 import com.cyd.gameserver.bolt.core.message.SettingUserServerIdMessage;
 import com.cyd.gameserver.bolt.core.message.SettingUserServerIdMessageResponse;
@@ -55,7 +56,7 @@ public class ServerIdSettingKit {
      * @param serverIds   一般从数据库中获取
      * @return true 变更成功
      */
-    public boolean settingServerId(FlowContext flowContext, List<Integer> serverIds) {
+    public boolean settingServerId(FlowContext flowContext, List<String> serverIds, EndPointOperationEnum operation) {
 
         if (serverIds == null || serverIds.size() == 0) {
             throw new IllegalArgumentException("serverId不能为空");
@@ -69,7 +70,8 @@ public class ServerIdSettingKit {
         SettingUserServerIdMessage serverIdMessage = new SettingUserServerIdMessage()
                 .setServerIds(serverIds)
                 .setUserId(userId)
-                .setHeadMetadata(headMetadata)
+                .setSourceClientId(headMetadata.getSourceClientId())
+                .setOperation(operation)
                 .setStartTime(System.currentTimeMillis());
 
         if (log.isDebugEnabled()) {
@@ -100,8 +102,6 @@ public class ServerIdSettingKit {
             log.error(e.getMessage(), e);
             return false;
         }
-
-        headMetadata.setEndPointClientIds(serverIds);
 
         return true;
     }

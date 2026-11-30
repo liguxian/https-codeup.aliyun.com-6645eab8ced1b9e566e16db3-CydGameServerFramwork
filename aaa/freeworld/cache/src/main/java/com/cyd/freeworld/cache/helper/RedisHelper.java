@@ -11,7 +11,6 @@ import org.springframework.data.redis.core.ZSetOperations;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 public class RedisHelper {
 
@@ -157,6 +156,18 @@ public class RedisHelper {
     }
 
     /**
+     * 往Hash中存入数据,存在则不插
+     *
+     * @param key   Redis键
+     * @param hKey  Hash键
+     * @param value 值
+     */
+    public static Boolean hashPutIfAbsent(final String key, final String hKey, final Object value) {
+
+        return redisTemplate.opsForHash().putIfAbsent(key, hKey, value);
+    }
+
+    /**
      * 往Hash中存入多个数据
      *
      * @param key    Redis键
@@ -191,15 +202,20 @@ public class RedisHelper {
         Object o = hashGet(key, hKey);
         if (ObjectUtil.isNull(o)) {
             o = fun.apply(hKey);
-            if(ObjectUtil.isNotNull(o)) {
-                hashPut(key, hKey, o);
+            if (ObjectUtil.isNotNull(o)) {
+                Boolean success = hashPutIfAbsent(key, hKey, o);
+                if (success) {
+                    return (T) o;
+                }
+                o = hashGet(key, hKey);
+                String jsonStr = JSONUtil.toJsonStr(o);
+                return JSONUtil.toBean(jsonStr, tClass);
             }
+            return null;
         } else {
-            String toJsonStr = JSONUtil.toJsonStr(o);
-            T t = JSONUtil.toBean(toJsonStr, tClass);
-            return t;
+            String jsonStr = JSONUtil.toJsonStr(o);
+            return JSONUtil.toBean(jsonStr, tClass);
         }
-        return (T) o;
     }
 
     /**
@@ -362,7 +378,7 @@ public class RedisHelper {
     public static <T> List<T> listGet(final String key, final int start, final int end, Class<T> tClass) {
         List<T> result = new ArrayList<>();
         List<Object> range = redisTemplate.opsForList().range(key, start, end);
-        if(CollectionUtil.isNotEmpty(range)) {
+        if (CollectionUtil.isNotEmpty(range)) {
             JSONArray jsonArray = JSONUtil.parseArray(range);
             result = JSONUtil.toList(jsonArray, tClass);
             //result = range.stream().map(o ->  JSONUtil.toBean(JSONUtil.toJsonStr(o), tClass)).collect(Collectors.toList());

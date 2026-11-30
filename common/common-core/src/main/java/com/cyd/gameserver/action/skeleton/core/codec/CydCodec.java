@@ -41,9 +41,9 @@ public class CydCodec implements DataCodec{
         //消息头
         byte header = data[0];
         //是否压缩
-        Boolean isCompress = BitUtil.GetBit(header, 0) == 1;
+        boolean isCompress = BitUtil.GetBit(header, 0) == 1;
         //是否加密
-        Boolean isEncrypt = BitUtil.GetBit(header, 1) == 1;
+        boolean isEncrypt = BitUtil.GetBit(header, 1) == 1;
 
         data = ArrayUtils.remove(data, 0);
 

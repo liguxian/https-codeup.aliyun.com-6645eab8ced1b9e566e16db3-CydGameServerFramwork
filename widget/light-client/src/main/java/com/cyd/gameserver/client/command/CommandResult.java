@@ -39,12 +39,7 @@ import java.util.Objects;
 @FieldDefaults(level = AccessLevel.PACKAGE)
 public class CommandResult {
     final ExternalMessage message;
-    /**
-     * 请求参数
-     */
-    @Getter
-    @Deprecated
-    Object requestData;
+
     /**
      * 业务对象
      */

@@ -16,6 +16,7 @@ import com.cyd.gameserver.bolt.broker.server.processor.connection.ConnectionEven
 import com.cyd.gameserver.bolt.broker.server.service.BrokerClientModules;
 import com.cyd.gameserver.bolt.broker.server.service.DefaultBrokerClientModules;
 import com.cyd.gameserver.bolt.core.aware.AwareInject;
+import com.cyd.gameserver.bolt.core.aware.CmdRegionsAware;
 import com.cyd.gameserver.bolt.core.common.GlobalConfig;
 import lombok.Setter;
 import org.jctools.maps.NonBlockingHashMap;
@@ -131,6 +132,8 @@ public class BrokerServerBuilder implements AwareInject {
                 .registerUserProcessor(SettingUserServerIdMessageBrokerProcessor::new)
                 //设置转发给对外服广播消息处理器
                 .registerUserProcessor(BroadcastMessageBrokerProcessor::new)
+                //设置用户绑定逻辑服处理器
+                .registerUserProcessor(EndPointLogicServerMessageBrokerProcessor::new)
         ;
     }
 
@@ -141,6 +144,9 @@ public class BrokerServerBuilder implements AwareInject {
         }
         if (obj instanceof BrokerClientModulesAware aware) {
             aware.setBrokerClientModules(brokerClientModules);
+        }
+        if (obj instanceof CmdRegionsAware aware) {
+            aware.setCmdRegions(this.brokerServer.getCmdRegions());
         }
     }
 }

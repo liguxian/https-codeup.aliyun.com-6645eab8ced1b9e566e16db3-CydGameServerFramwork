@@ -49,7 +49,7 @@ public class ServerConfig {
      * key2: aoiId
      * value: serverIds
      */
-    public Map<Integer, Map<Integer, List<Integer>>> serversMapBySceneIdAndAoiId = new ConcurrentHashMap<>();
+    public Map<Integer, Map<Integer, List<String>>> serversMapBySceneIdAndAoiId = new ConcurrentHashMap<>();
 
     /**
      * 场景所有区域信息
@@ -65,8 +65,8 @@ public class ServerConfig {
     /**
      * 根据场景id和aoiId获取serverId
      */
-    public List<Integer> getServerId(Integer sceneId, Integer aoiId) {
-        Map<Integer, List<Integer>> relMap = serversMapBySceneIdAndAoiId.get(sceneId);
+    public List<String> getServerId(Integer sceneId, Integer aoiId) {
+        Map<Integer, List<String>> relMap = serversMapBySceneIdAndAoiId.get(sceneId);
         if(relMap != null) {
             return relMap.get(aoiId);
         }
@@ -86,7 +86,7 @@ public class ServerConfig {
             Element root = document.getRootElement();
             //当前服务器id
             Element currServerIdElement = root.element("CurrServerId");
-            Integer currServerId = Integer.valueOf((String) currServerIdElement.getData());
+            String currServerId = (String) currServerIdElement.getData();
 
             //当前服务器数据表路径
             Element dataTablePathElement = root.element("DataTablePath");
@@ -99,7 +99,7 @@ public class ServerConfig {
                 //获取并遍历所有服务器
                 List<Element> serverElements = serversElement.elements("Server");
                 for (Element serverElement : serverElements) {
-                    Integer serverId = Integer.valueOf(serverElement.attributeValue("serverId"));
+                    String serverId = serverElement.attributeValue("serverId");
                     String ip = serverElement.attributeValue("ip");
                     Integer port = Integer.valueOf(serverElement.attributeValue("port"));
                     //构建单个服务器
@@ -114,10 +114,10 @@ public class ServerConfig {
                     }
 
                     //单个服务器场景相关
+                    List<SceneConfig> scenes = new ArrayList<>();
+                    server.setScenes(scenes);
                     List<Element> scenesElements = serverElement.elements("Scenes");
                     for (Element scenesElement : scenesElements) {
-                        List<SceneConfig> scenes = new ArrayList<>();
-                        server.setScenes(scenes);
 
                         //获取并遍历单个服务器的所有场景
                         List<Element> sceneElements = scenesElement.elements("Scene");
@@ -130,7 +130,7 @@ public class ServerConfig {
                             List<Element> realAoiElements = sceneElement.elements("RealAoi");
                             for (Element realAoiElement : realAoiElements) {
                                 Integer startId = Integer.valueOf(realAoiElement.attributeValue("startId"));
-                                Integer endId = Integer.valueOf(realAoiElement.attributeValue("endId"));
+                                int endId = Integer.parseInt(realAoiElement.attributeValue("endId"));
                                 while (startId++ <= endId) {
                                     realAoiAreaIdList.add(startId);
                                 }
@@ -141,7 +141,7 @@ public class ServerConfig {
                             List<Element> virtualAoiElements = sceneElement.elements("VirtualAoi");
                             for (Element virtualAoiElement : virtualAoiElements) {
                                 Integer startId = Integer.valueOf(virtualAoiElement.attributeValue("startId"));
-                                Integer endId = Integer.valueOf(virtualAoiElement.attributeValue("endId"));
+                                int endId = Integer.parseInt(virtualAoiElement.attributeValue("endId"));
                                 while (startId++ <= endId) {
                                     virtualAoiAreaIdList.add(startId);
                                 }
@@ -169,17 +169,9 @@ public class ServerConfig {
                             sceneConfig.setVirtualAoiAreaList(virtualAoiAreaList);
                             sceneMap.putIfAbsent(sceneConfig.getSceneId(), new SceneConfig().setSceneId(sceneId).setAoiJsonDataPath(aoiJsonDataPath));
 
-                            Map<Integer, List<Integer>> serversMapByAoiId = serversMapBySceneIdAndAoiId.get(sceneId);
-                            if(serversMapByAoiId == null) {
-                                serversMapByAoiId = new HashMap<>();
-                                serversMapBySceneIdAndAoiId.put(sceneId, serversMapByAoiId);
-                            }
+                            Map<Integer, List<String>> serversMapByAoiId = serversMapBySceneIdAndAoiId.computeIfAbsent(sceneId, k -> new HashMap<>());
                             for (AoiAreaData aoiAreaData : aoiAreaDataList) {
-                                List<Integer> serverIds = serversMapByAoiId.get(aoiAreaData.getAreaId());
-                                if(CollectionUtil.isEmpty(serverIds)) {
-                                    serverIds = new ArrayList<>();
-                                    serversMapByAoiId.put(aoiAreaData.getAreaId(), serverIds);
-                                }
+                                List<String> serverIds = serversMapByAoiId.computeIfAbsent(aoiAreaData.getAreaId(), k -> new ArrayList<>());
                                 serverIds.add(server.getServerId());
                             }
                         }

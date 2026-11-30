@@ -18,6 +18,7 @@ public class RoleStartUp extends AbstractBrokerClientStartup {
     @Override
     public BrokerClientBuilder createBrokerClientBuilder() {
         return BrokerClient.builder()
-                .appName("角色逻辑服");
+                .tag("CenterServer")
+                .appName("中心服");
     }
 }

@@ -1,8 +1,9 @@
 package com.cyd.freeworld.logic.status.service;
 
 import cn.hutool.core.collection.CollectionUtil;
+import com.cyd.freeworld.cmd.RoleCmdModule;
 import com.cyd.freeworld.common.enums.MsgErrorInfo;
-import com.cyd.freeworld.entity.role.RoleEntity;
+import com.cyd.freeworld.common.utils.BeanConvert;
 import com.cyd.freeworld.logic.status.status.common.PlayerActionTypeEnum;
 import com.cyd.freeworld.logic.status.status.common.PlayerClient;
 import com.cyd.freeworld.logic.status.status.common.RoleBattleData;
@@ -12,23 +13,24 @@ import com.cyd.freeworld.logic.status.status.model.scene.PvpScene;
 import com.cyd.freeworld.logic.status.status.model.scene.PvpSceneAoiArea;
 import com.cyd.freeworld.logic.status.status.model.scene.PvpSceneLine;
 import com.cyd.freeworld.logic.status.status.util.BattleUtil;
-import com.cyd.freeworld.manager.RoleManager;
 import com.cyd.freeworld.pb.common.Vector3;
 import com.cyd.freeworld.pb.role.c2s.C2ES_EnterScene;
+import com.cyd.freeworld.pb.s2s.ES2ES_OffLine;
 import com.cyd.freeworld.pb.status.c2s.C2ES_ClickMove;
 import com.cyd.freeworld.pb.status.c2s.C2ES_JoyStickMove;
 import com.cyd.freeworld.pb.status.c2s.C2ES_JoyStickStop;
+import com.cyd.gameserver.action.skeleton.core.communication.BrokerClientContext;
 import com.cyd.gameserver.action.skeleton.core.exception.MsgException;
 import com.cyd.gameserver.action.skeleton.core.flow.FlowContext;
 import com.cyd.gameserver.action.skeleton.core.flow.attr.FlowAttr;
 import com.cyd.gameserver.action.skeleton.protocol.HeadMetadata;
 import com.cyd.gameserver.action.skeleton.protocol.RequestMessage;
+import com.cyd.gameserver.common.kit.CmdKit;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.Callable;
 
 @Component
 public class StatusService {
@@ -106,14 +108,9 @@ public class StatusService {
         //获取玩家
         PlayerClient playerClient = (PlayerClient) flowContext.option(FlowAttr.actionBizParam);
 
-        //拉区玩家数据
+        //拉取玩家数据
         if (Objects.isNull(playerClient.getRoleEntity())) {
-            RoleEntity roleEntity = RoleManager.getRoleEntity(playerClient.getRoleId());
-            playerClient.setRoleEntity(roleEntity)
-                    .setJobId(roleEntity.getJobId())
-                    .setNickName(roleEntity.getNickName());
-            //加载玩家战斗数据
-            loadRoleBattleData(playerClient);
+
         }
 
         //更新玩家在服务器的信息  在哪更新进roleEntity中？
@@ -135,26 +132,37 @@ public class StatusService {
     /**
      * 角色下线
      *
-     * @param flowContext
+     * @param flowContext 上下文
      */
     public void offline(FlowContext flowContext) {
-
         //获取玩家
-        PlayerClient playerClient = (PlayerClient) flowContext.option(FlowAttr.actionBizParam);
-        //角色所在场景
-        PvpScene pvpScene = ServerManager.sceneManager.getSceneMap().get(playerClient.getCurrSceneId());
-        PvpSceneLine pvpSceneLine = pvpScene.getDefaultPvpSceneLine();
-        //从区域中移除
-        PvpSceneAoiArea pvpSceneAoiArea = pvpSceneLine.getAllAoiAreaMap().get(playerClient.getCurrAoiId());
-        //从区域中移除
-        pvpSceneAoiArea.removeRole(playerClient, flowContext);
-        //从场景线移除
-        pvpSceneAoiArea.getCurrSceneLine().getRoleClients().removeIf(roleClientBase -> roleClientBase.getRoleId() == playerClient.getRoleId());
+        PlayerClient playerClient = ServerManager.getRole(flowContext);
+        if (playerClient.getCurrSceneId() != 0) {
+            //角色所在场景
+            PvpScene pvpScene = ServerManager.sceneManager.getSceneMap().get(playerClient.getCurrSceneId());
+            PvpSceneLine pvpSceneLine = pvpScene.getDefaultPvpSceneLine();
+            //从区域中移除
+            PvpSceneAoiArea pvpSceneAoiArea = pvpSceneLine.getAllAoiAreaMap().get(playerClient.getCurrAoiId());
+            //从区域中移除
+            pvpSceneAoiArea.removeRole(playerClient, flowContext);
+            //从场景线移除
+            pvpSceneAoiArea.getCurrSceneLine().getRoleClients().removeIf(roleClientBase -> roleClientBase.getRoleId() == playerClient.getRoleId());
+            //保存角色信息
+            playerClient.updateRoleEntity();
+        }
         //从游戏服上移除
         ServerManager.playerClientMap.remove(playerClient.getRoleId());
-        //保存角色信息
-        playerClient.updateRoleEntity();
-        RoleManager.saveRoleEntity(playerClient.getRoleEntity());
+        //通知中心服角色下线，保存角色信息
+        RequestMessage request = flowContext.getRequest();
+        HeadMetadata headMetadata = request.getHeadMetadata();
+        BrokerClientContext brokerClientContext = flowContext.option(FlowAttr.brokerClientContext);
+        try {
+            headMetadata.setCmdMerge(CmdKit.merge(RoleCmdModule.cmd, RoleCmdModule.offline));
+            request.setData(BeanConvert.convertObject(playerClient, ES2ES_OffLine.class));
+            brokerClientContext.oneway(request);
+        } catch (Exception e) {
+            throw new MsgException(MsgErrorInfo.OFF_LINE_ERROR);
+        }
     }
 
     /**

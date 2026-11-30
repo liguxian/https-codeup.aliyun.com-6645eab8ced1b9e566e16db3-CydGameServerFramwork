@@ -19,14 +19,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 /**
- * @author : [xgx-username]
- * @version : [v1.0]
- * @description : [分布锁Aop]
- * @Copyright (C), 2018-2020, 上海荣学网络科技有限公司
- * @createTime : [2021/1/18 21:24]
- * @updateUser : [xgx-username]
- * @updateTime : [2021/1/18 21:24]
- * @updateRemark : [说明本次修改内容]
+ * 分布锁Aop
+ *
+ * @author chenyadong
+ * @since  2026-04-06
  */
 @Slf4j
 @Aspect

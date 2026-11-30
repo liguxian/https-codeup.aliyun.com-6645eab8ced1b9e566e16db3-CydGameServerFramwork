@@ -4,15 +4,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * @description  : [锁对象的抽象]
- * @author       : [pengqiushi]
- * @version      : [v1.0]
- * @Copyright (C), 2018-2020,
- * @createTime   : [2021/7/18 21:24]
- * @updateUser   : [pengqiushi]
- * @updateTime   : [2021/7/18 21:24]
- * @updateRemark : [说明本次修改内容]
+ * 锁对象的抽象
+ *
+ * @author chenyadong
+ * @since 2026-04-06
  */
+// Lombok注解，自动生成全参构造函数
 @AllArgsConstructor
 public class ZLock implements AutoCloseable {
     @Getter

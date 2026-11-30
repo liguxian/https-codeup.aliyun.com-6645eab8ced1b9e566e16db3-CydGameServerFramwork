@@ -30,4 +30,9 @@ public interface RoleCmdModule {
      * 进入场景(无状态服role)
      */
     int enterScene = 5;
+
+    /**
+     * 角色下线(无状态服role)
+     */
+    int offline = 6;
 }

@@ -4,7 +4,6 @@ import com.cyd.freeworld.config.ServerConfig;
 import com.cyd.freeworld.logic.status.status.manager.ServerManager;
 import com.cyd.gameserver.action.skeleton.ext.spring.ActionFactoryBeanForSpring;
 import com.cyd.gameserver.bolt.client.BrokerClientApplication;
-import com.cyd.gameserver.bolt.core.client.BrokerClient;
 import com.cyd.gameserver.bolt.core.client.BrokerClientHelper;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -20,11 +19,9 @@ public class StatusApplication {
     public static void main(String[] args) {
         SpringApplication.run(StatusApplication.class, args);
 
-        BrokerClient brokerClient = BrokerClientApplication.start(new StatusStartUp());
-        BrokerClientHelper.brokerClient = brokerClient;
-
         ServerConfig.init();
         ServerManager.init();
+        BrokerClientHelper.brokerClient = BrokerClientApplication.start(new StatusStartUp());
     }
 
     @Bean

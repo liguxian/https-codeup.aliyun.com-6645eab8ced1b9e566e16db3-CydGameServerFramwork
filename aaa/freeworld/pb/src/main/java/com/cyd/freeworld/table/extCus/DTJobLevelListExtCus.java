@@ -16,15 +16,6 @@ public class DTJobLevelListExtCus {
     public static DTJobLevel getJobLevel(int jobId, int level) {
         List<DTJobLevel> dtJobLevels = DTJobLevelListExt.getList();
         Optional<DTJobLevel> first = dtJobLevels.stream().filter(dtJobLevel -> dtJobLevel.JobId() == jobId && dtJobLevel.Level() == level).findFirst();
-        if(first.isPresent()) {
-            return first.get();
-        }
-        return null;
-    }
-
-    public static void main(String[] args) {
-        DTJobLevelListExt.loadData();
-        DTJobLevel jobLevel = getJobLevel(1, 1);
-        System.out.println(jobLevel.toString());
+        return first.orElse(null);
     }
 }

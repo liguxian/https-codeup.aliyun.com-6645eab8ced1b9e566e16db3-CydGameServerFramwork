@@ -12,11 +12,13 @@ import com.cyd.freeworld.config.ServerConfig;
 import com.cyd.freeworld.entity.role.RoleBattleInfo;
 import com.cyd.freeworld.entity.role.RoleEntity;
 import com.cyd.freeworld.entity.role.SimpleRoleEntity;
-import com.cyd.freeworld.manager.RoleManager;
+import com.cyd.freeworld.logic.role.kit.UserIdSettingKit;
+import com.cyd.freeworld.logic.role.manager.RoleManager;
 import com.cyd.freeworld.model.AoiAreaData;
 import com.cyd.freeworld.pb.common.Vector3;
 import com.cyd.freeworld.pb.role.c2s.*;
 import com.cyd.freeworld.pb.role.s2c.*;
+import com.cyd.freeworld.pb.s2s.ES2ES_OffLine;
 import com.cyd.freeworld.repository.role.RoleRepository;
 import com.cyd.freeworld.table.consts.SysConfig;
 import com.cyd.freeworld.table.create.DTJobLevel;
@@ -30,20 +32,21 @@ import com.cyd.gameserver.action.skeleton.core.flow.FlowContext;
 import com.cyd.gameserver.action.skeleton.core.flow.attr.FlowAttr;
 import com.cyd.gameserver.action.skeleton.protocol.HeadMetadata;
 import com.cyd.gameserver.action.skeleton.protocol.RequestMessage;
+import com.cyd.gameserver.bolt.core.client.BrokerClient;
 import com.cyd.gameserver.bolt.core.kit.ServerIdSettingKit;
-import com.cyd.gameserver.bolt.core.kit.UserIdSettingKit;
+import com.cyd.gameserver.common.kit.ArrayKit;
 import com.cyd.gameserver.common.kit.CmdKit;
+import com.cyd.gameserver.common.kit.CollKit;
 import com.cyd.gameserver.common.kit.HashKit;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Component
 public class RoleService {
 
@@ -85,7 +88,7 @@ public class RoleService {
         //昵称判重
         //先查询redis
         long count = RedisHelper.setSet("freeworld:user:createRole:nickname", c2ES_CreateRole.getNickName());
-        if(count == 0) {
+        if (count == 0) {
             throw new MsgException(MsgErrorInfo.NICKNAME_EXIST);
         }
         //再查mongodb
@@ -97,36 +100,20 @@ public class RoleService {
             //查询职业信息
             DTJobLevel jobLevel = DTJobLevelListExtCus.getJobLevel(Math.toIntExact(c2ES_CreateRole.getJobId()), 1);
             //战斗属性
-            RoleBattleInfo battleInfo = new RoleBattleInfo()
-                    .setMaxHp(jobLevel.HP())
-                    .setCurrHp(jobLevel.HP())
-                    .setMaxMp(jobLevel.MP())
-                    .setCurrMp(jobLevel.MP())
-                    .setAtk(jobLevel.atk())
-                    .setDef(jobLevel.def())
-                    .setCriticalRate(jobLevel.criticalRate())
-                    .setCriticalResRate(jobLevel.criticalResRate())
-                    .setCriticalStrengthRate(jobLevel.criticalStrengthRate())
-                    .setBlockRate(jobLevel.blockRate())
-                    .setBlockResRate(jobLevel.blockResRate())
-                    .setBlockStrengthRate(jobLevel.blockStrengthRate())
-                    .setInjureRate(jobLevel.injureRate())
-                    .setInjureResRate(jobLevel.injureResRate())
-                    .setExSkillInjureRate(jobLevel.eXSkillInjureRate())
-                    .setExSkillInjureResRate(jobLevel.eXSkillInjureResRate())
-                    .setIgnoreDefRate(jobLevel.IgnoreDefRate());
+            assert jobLevel != null;
+            RoleBattleInfo battleInfo = RoleBattleInfo.build(jobLevel);
             //初始场景
             String[] split = SysConfig.NewRole_InitSceneId.split("_");
-            Integer currSceneId = Integer.valueOf(split[0]);
+            int currSceneId = Integer.parseInt(split[0]);
             //初始AoiId
-            Integer currAoiId = Integer.valueOf(split[5]);
+            int currAoiId = Integer.parseInt(split[5]);
             //出生点
             Vector3 bornPosition = new Vector3()
                     .setX(Float.parseFloat(split[1]))
                     .setY(Float.parseFloat(split[2]))
                     .setZ(Float.parseFloat(split[3]));
             //Y轴旋转
-            Float rotationY = Float.parseFloat(split[4]);
+            float rotationY = Float.parseFloat(split[4]);
 
             RoleEntity roleEntity = CommonUtils.copy(c2ES_CreateRole, RoleEntity.class)
                     .setLevel(1)
@@ -144,6 +131,8 @@ public class RoleService {
 
             return new ES2C_CreateRole().setRoleId(roleEntity.getId());
         } catch (Throwable e) {
+            log.error("创建角色失败: ", e);
+            RedisHelper.setDel("freeworld:user:createRole:nickname", c2ES_CreateRole.getNickName());
             throw new MsgException(MsgErrorInfo.CREATE_ROLE_FAIL);
         }
     }
@@ -151,18 +140,22 @@ public class RoleService {
     /**
      * 进入游戏
      *
-     * @param c2ES_enterGame
-     * @param flowContext
-     * @return
+     * @param c2ES_enterGame 请求参数
+     * @param flowContext    上下文
+     * @return ES2C_EnterGameComplete
      */
     @Transactional
     public ES2C_EnterGameComplete enterGame(C2ES_EnterGame c2ES_enterGame, FlowContext flowContext) {
         //查询玩家信息
         RoleEntity roleEntity = RoleManager.getRoleEntity(c2ES_enterGame.getRoleId());
+        MsgErrorInfo.ENTER_GAME_ERROR.assertTrue(Objects.nonNull(roleEntity));
 
-        //为userSession设置roleId
-        Boolean success = UserIdSettingKit.settingUserId(flowContext, roleEntity.getId());
+        //为对外服userSession设置roleId
+        boolean success = UserIdSettingKit.settingUserId(flowContext, roleEntity.getId());
         MsgErrorInfo.ENTER_GAME_ERROR.assertTrue(success);
+
+        //todo 设置玩家中心服id到对外服
+        //todo 保存玩家信息到中心服
 
         return CommonUtils.copy(roleEntity, ES2C_EnterGameComplete.class)
                 .setRoleId(roleEntity.getId())
@@ -177,16 +170,18 @@ public class RoleService {
     /**
      * 申请进入场景
      *
-     * @param c2ES_enterGameApply
-     * @param flowContext
-     * @return
+     * @param c2ES_enterGameApply 请求参数
+     * @param flowContext         上下文
+     * @return ES2C_EnterSceneApply
      */
     @Transactional
     public ES2C_EnterSceneApply enterSceneApply(C2ES_EnterSceneApply c2ES_enterGameApply, FlowContext flowContext) {
         long userId = flowContext.getUserId();
 
-        //拉区玩家数据
+        //拉取玩家数据
         RoleEntity roleEntity = RoleManager.getRoleEntity(userId);
+        //检查玩家状态
+        checkRoleStatus(roleEntity);
 
         //根据场景和aoi获取玩家要进入的状态逻辑服
         int sceneId = c2ES_enterGameApply.getSceneId();
@@ -224,46 +219,65 @@ public class RoleService {
     /**
      * 进入场景
      *
-     * @param c2ES_enterScene
-     * @param flowContext
-     * @return
+     * @param c2ES_enterScene 请求参数
+     * @param flowContext     上下文
      */
     @Transactional
     public void enterScene(C2ES_EnterScene c2ES_enterScene, FlowContext flowContext) {
+        //根据场景和aoi获取玩家要进入的状态逻辑服，不存在报错
+        List<String> serverList = ServerConfig.getServerId(c2ES_enterScene.getSceneId(), c2ES_enterScene.getAoiId());
+        MsgErrorInfo.ENTER_GAME_ERROR.assertTrue(!CollKit.isEmpty(serverList));
+
         RequestMessage request = flowContext.getRequest();
         HeadMetadata headMetadata = request.getHeadMetadata();
-
-        //根据场景和aoi获取玩家要进入的状态逻辑服
-        List<Integer> serverIds = ServerConfig.getServerId(c2ES_enterScene.getSceneId(), c2ES_enterScene.getAoiId());
-        if (CollectionUtil.isEmpty(serverIds)) return;
-        serverIds = serverIds.stream().map(serverId -> HashKit.hash32(String.valueOf(serverId))).collect(Collectors.toList());
-
+        BrokerClient brokerClient = (BrokerClient) flowContext.option(FlowAttr.brokerClientContext);
         //玩家当前所在的状态逻辑服
-        List<Integer> endPointClientIds = headMetadata.getEndPointClientIds();
-        //为userSession设置服务器信息
-        boolean success = ServerIdSettingKit.settingServerId(flowContext, serverIds);
-        MsgErrorInfo.ENTER_GAME_ERROR.assertTrue(success);
-
-        BrokerClientContext brokerClientContext = flowContext.option(FlowAttr.brokerClientContext);
-
+        int[] endPointClientIds = headMetadata.getEndPointClientIds();
         //通知玩家当前所在的状态逻辑服 玩家离开当前场景
-        if (CollectionUtil.isNotEmpty(endPointClientIds)) {
+        if (!ArrayKit.isEmpty(endPointClientIds)) {
             try {
                 RequestMessage requestMessage = request.createRequestMessage(CmdInfo.of(StatusCmdModule.cmd, StatusCmdModule.leaveScene), c2ES_enterScene);
                 requestMessage.getHeadMetadata().setEndPointClientIds(endPointClientIds);
-                brokerClientContext.oneway(requestMessage);
+                brokerClient.invokeSync(requestMessage);
             } catch (Exception e) {
                 throw new MsgException(MsgErrorInfo.ENTER_SCENE_ERROR);
             }
         }
-
         //通知要进入的状态逻辑服 玩家进入场景
+        int[] serverIds = serverList.stream().mapToInt(HashKit::hash32).toArray();
         try {
             headMetadata.setCmdMerge(CmdKit.merge(StatusCmdModule.cmd, StatusCmdModule.enterScene));
-            brokerClientContext.oneway(request);
+            headMetadata.setEndPointClientIds(serverIds);
+            brokerClient.oneway(request);
         } catch (Exception e) {
             throw new MsgException(MsgErrorInfo.ENTER_SCENE_ERROR);
         }
+        //todo 计算endPointClients不在serverIds中的，移除逻辑服
+        //todo 计算endPointClients不在serverIds中的，移除逻辑服
+        //检查玩家要进入的状态逻辑服是否在当前状态逻辑服列表中,若有不存在的，则更新userSession服务器信息
+        if (ArrayKit.isEmpty(endPointClientIds) || serverList.stream().anyMatch(serverId -> !Arrays.asList(endPointClientIds).contains(serverId))) {
+            //为userSession设置服务器信息
+            boolean success = ServerIdSettingKit.settingServerId(flowContext, serverList);
+            MsgErrorInfo.ENTER_GAME_ERROR.assertTrue(success);
+        }
+    }
+
+    /**
+     * 下线
+     *
+     * @param es2ES_offLine 请求参数
+     */
+    @Transactional
+    public void offline(ES2ES_OffLine es2ES_offLine) {
+        RoleManager.updteRoleEntity(es2ES_offLine);
+        RoleManager.roleEntityMap.remove(es2ES_offLine.getRoleId());
+    }
+
+    /**
+     * 检查玩家状态
+     * @param roleEntity 玩家数据
+     */
+    private void checkRoleStatus(RoleEntity roleEntity) {
     }
 }
 

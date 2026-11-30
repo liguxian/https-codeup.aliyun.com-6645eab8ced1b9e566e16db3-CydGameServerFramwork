@@ -12,7 +12,7 @@ import java.util.List;
 @UtilityClass
 public class UniqueIdUtil {
 
-    private UniqueIdRepository uniqueIdRepository = SpringUtils.getBean("uniqueIdRepository", UniqueIdRepository.class);
+    private final UniqueIdRepository uniqueIdRepository = SpringUtils.getBean("uniqueIdRepository", UniqueIdRepository.class);
 
     public Long getIdByType(Integer type) {
         List<UniqueIdEntity> uniqueIdEntities = uniqueIdRepository.findByType(type);

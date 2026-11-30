@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  */
 public class BeanConvert {
     
-    private static Logger logger = LoggerFactory.getLogger(BeanConvert.class);
+    private static final Logger logger = LoggerFactory.getLogger(BeanConvert.class);
     
     public static <T> T convertObject(Object source, Class<T> targetClazz) {
         

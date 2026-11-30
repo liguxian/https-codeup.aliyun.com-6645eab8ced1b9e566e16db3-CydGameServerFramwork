@@ -5,6 +5,8 @@ import com.alipay.remoting.rpc.RpcServer;
 import com.cyd.gameserver.action.skeleton.toy.IoGameBanner;
 import com.cyd.gameserver.bolt.broker.server.balanced.BalancedManager;
 import com.cyd.gameserver.bolt.broker.server.service.BrokerClientModules;
+import com.cyd.gameserver.bolt.common.cmd.CmdRegions;
+import com.cyd.gameserver.bolt.common.cmd.DefaultCmdRegions;
 import com.cyd.gameserver.bolt.core.GroupWith;
 import com.cyd.gameserver.common.consts.LogName;
 import lombok.AccessLevel;
@@ -33,6 +35,8 @@ public class BrokerServer implements GroupWith {
     BrokerClientModules brokerClientModules;
 
     final BalancedManager balancedManager = new BalancedManager(this);
+
+    final CmdRegions cmdRegions = new DefaultCmdRegions();
 
     /**
      * 网关服启动进程编号，在逻辑服和对外服注册后反过去，逻辑服根据此编号判断和自己是否为同一进程，在给网关发消息时优先选同进程的

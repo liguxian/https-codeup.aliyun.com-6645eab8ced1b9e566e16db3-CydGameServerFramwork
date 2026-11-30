@@ -21,14 +21,11 @@ package com.cyd.gameserver.bolt.broker.server.processor;
 import com.alipay.remoting.AsyncContext;
 import com.alipay.remoting.BizContext;
 import com.alipay.remoting.exception.RemotingException;
-import com.cyd.gameserver.action.skeleton.protocol.HeadMetadata;
 import com.cyd.gameserver.bolt.broker.server.BrokerServer;
 import com.cyd.gameserver.bolt.broker.server.aware.BrokerServerAware;
 import com.cyd.gameserver.bolt.broker.server.balanced.BalancedManager;
 import com.cyd.gameserver.bolt.broker.server.balanced.BrokerClientProxy;
 import com.cyd.gameserver.bolt.core.common.AbstractAsyncUserProcessor;
-import com.cyd.gameserver.bolt.core.message.SettingUserIdMessage;
-import com.cyd.gameserver.bolt.core.message.SettingUserIdMessageResponse;
 import com.cyd.gameserver.bolt.core.message.SettingUserServerIdMessage;
 import com.cyd.gameserver.bolt.core.message.SettingUserServerIdMessageResponse;
 import lombok.Setter;
@@ -51,11 +48,8 @@ public class SettingUserServerIdMessageBrokerProcessor extends AbstractAsyncUser
 
     @Override
     public void handleRequest(BizContext bizCtx, AsyncContext asyncCtx, SettingUserServerIdMessage settingUserServerIdMessage) {
-        // 用户 id 变更
-        HeadMetadata headMetadata = settingUserServerIdMessage.getHeadMetadata();
-
         // 得到对外服的 id （就是发起请求的对外服）
-        int sourceClientId = headMetadata.getSourceClientId();
+        int sourceClientId = settingUserServerIdMessage.getSourceClientId();
 
         BalancedManager balancedManager = brokerServer.getBalancedManager();
         var externalLoadBalanced = balancedManager.getExternalBalanced();

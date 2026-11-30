@@ -17,7 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package com.cyd.gameserver.bolt.core.message;
-import com.cyd.gameserver.action.skeleton.protocol.HeadMetadata;
+import com.cyd.gameserver.action.skeleton.protocol.processor.EndPointOperationEnum;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -37,11 +37,13 @@ public class SettingUserServerIdMessage implements Serializable {
     @Serial
     private static final long serialVersionUID = -7385687951893601228L;
     /** userId */
-    List<Integer> serverIds;
+    List<String> serverIds;
     /** 一般指用户的 channelId （来源于对外服的 user channel） */
     long userId;
 
-    HeadMetadata headMetadata;
+    int sourceClientId;
 
     long startTime;
+
+    EndPointOperationEnum operation;
 }

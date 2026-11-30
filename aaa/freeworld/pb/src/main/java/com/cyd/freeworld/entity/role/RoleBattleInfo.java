@@ -1,5 +1,6 @@
 package com.cyd.freeworld.entity.role;
 
+import com.cyd.freeworld.table.create.DTJobLevel;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,7 +14,7 @@ import lombok.experimental.FieldDefaults;
 public class RoleBattleInfo {
 
     /**
-     * 最大声明
+     * 最大生命
      */
     int maxHp;
 
@@ -106,4 +107,25 @@ public class RoleBattleInfo {
      * 无视防御率
      */
     int ignoreDefRate;
+
+    public static RoleBattleInfo build(DTJobLevel jobLevel) {
+        return new RoleBattleInfo()
+                .setMaxHp(jobLevel.HP())
+                .setCurrHp(jobLevel.HP())
+                .setMaxMp(jobLevel.MP())
+                .setCurrMp(jobLevel.MP())
+                .setAtk(jobLevel.atk())
+                .setDef(jobLevel.def())
+                .setCriticalRate(jobLevel.criticalRate())
+                .setCriticalResRate(jobLevel.criticalResRate())
+                .setCriticalStrengthRate(jobLevel.criticalStrengthRate())
+                .setBlockRate(jobLevel.blockRate())
+                .setBlockResRate(jobLevel.blockResRate())
+                .setBlockStrengthRate(jobLevel.blockStrengthRate())
+                .setInjureRate(jobLevel.injureRate())
+                .setInjureResRate(jobLevel.injureResRate())
+                .setExSkillInjureRate(jobLevel.eXSkillInjureRate())
+                .setExSkillInjureResRate(jobLevel.eXSkillInjureResRate())
+                .setIgnoreDefRate(jobLevel.IgnoreDefRate());
+    }
 }

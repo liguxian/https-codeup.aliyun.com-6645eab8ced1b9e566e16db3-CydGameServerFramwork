@@ -7,6 +7,7 @@ import com.cyd.freeworld.pb.role.s2c.ES2C_CreateRole;
 import com.cyd.freeworld.pb.role.s2c.ES2C_EnterGameComplete;
 import com.cyd.freeworld.pb.role.s2c.ES2C_EnterSceneApply;
 import com.cyd.freeworld.pb.role.s2c.ES2C_RoleList;
+import com.cyd.freeworld.pb.s2s.ES2ES_OffLine;
 import com.cyd.gameserver.action.skeleton.annotation.ActionController;
 import com.cyd.gameserver.action.skeleton.annotation.ActionMethod;
 import com.cyd.gameserver.action.skeleton.core.flow.FlowContext;
@@ -58,5 +59,13 @@ public class RoleAction {
     @ActionMethod(RoleCmdModule.enterScene)
     public void enterScene(C2ES_EnterScene c2ES_EnterGame, FlowContext flowContext) {
         roleService.enterScene(c2ES_EnterGame, flowContext);
+    }
+
+    /**
+     * 状态服通知中心服角色下线
+     */
+    @ActionMethod(RoleCmdModule.offline)
+    public void offline(ES2ES_OffLine es2ES_offLine) {
+        roleService.offline(es2ES_offLine);
     }
 }
